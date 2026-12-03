@@ -1,5 +1,8 @@
 package com.sahilos.recall.feature.ideas
 import androidx.lifecycle.ViewModel
+import com.sahilos.recall.core.common.AppResult
+import com.sahilos.recall.domain.model.Task
+import com.sahilos.recall.domain.usecase.task.UpsertTaskUseCase
 import androidx.lifecycle.viewModelScope
 import com.sahilos.recall.data.local.entity.IdeaEntity
 import com.sahilos.recall.data.repository.IdeaRepository
@@ -15,7 +18,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 @HiltViewModel
 class IdeaViewModel @Inject constructor(
-    private val ideaRepository: IdeaRepository
+    private val ideaRepository: IdeaRepository,
+    private val upsertTaskUseCase: UpsertTaskUseCase
 ) : ViewModel() {
     val ideas: StateFlow<List<IdeaEntity>> = ideaRepository.observeAllIdeas()
         .stateIn(
@@ -44,6 +48,29 @@ class IdeaViewModel @Inject constructor(
             }
         }
     }
+    fun onConvertToTask(idea: IdeaEntity) {
+        viewModelScope.launch {
+            try {
+                val now = System.currentTimeMillis()
+                val task = Task(
+                    title = idea.text.trim(),
+                    description = "",
+                    createdAtEpochMs = now,
+                    updatedAtEpochMs = now
+                )
+                when (val result = upsertTaskUseCase(task)) {
+                    is AppResult.Success -> {
+                        ideaRepository.deleteIdea(idea)
+                        _snackbarEvents.emit("Converted to task")
+                    }
+                    is AppResult.Error -> _snackbarEvents.emit(result.message)
+                }
+            } catch (e: Exception) {
+                _snackbarEvents.emit("Couldn't convert idea.")
+            }
+        }
+    }
+
     fun onTogglePin(idea: IdeaEntity) {
         viewModelScope.launch {
             try {

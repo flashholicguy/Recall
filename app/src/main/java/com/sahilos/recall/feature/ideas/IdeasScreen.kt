@@ -23,6 +23,17 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.ArrowOutward
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -46,6 +57,10 @@ fun IdeasScreen(
     viewModel: IdeaViewModel = hiltViewModel()
 ) {
     val ideas by viewModel.ideas.collectAsStateWithLifecycle()
+    val captureText by viewModel.captureText.collectAsStateWithLifecycle()
+    var searchQuery by remember { mutableStateOf("") }
+    var showAddDialog by remember { mutableStateOf(false) }
+    val filteredIdeas = if (searchQuery.isBlank()) ideas else ideas.filter { it.text.contains(searchQuery, ignoreCase = true) }
     var ideaToDelete by remember { mutableStateOf<IdeaEntity?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(Unit) {
@@ -80,6 +95,19 @@ fun IdeasScreen(
             }
         )
     }
+    if (showAddDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddDialog = false },
+            title = { Text("New thought") },
+            text = {
+                OutlinedTextField(value = captureText, onValueChange = viewModel::onCaptureTextChanged, label = { Text("What's on your mind?") }, singleLine = false, modifier = Modifier.fillMaxWidth())
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.onSaveCapturedIdea(); showAddDialog = false }) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { showAddDialog = false }) { Text("Cancel") } }
+        )
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -91,7 +119,15 @@ fun IdeasScreen(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Column(modifier = Modifier.padding(top = 12.dp)) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                label = { Text("Search brain") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+            )
+            Column(modifier = Modifier.padding(top = 4.dp)) {
                 Text("Brain", style = MaterialTheme.typography.headlineMedium)
                 Text(
                     "Captured thoughts, newest first.",
@@ -99,7 +135,7 @@ fun IdeasScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            if (ideas.isEmpty()) {
+            if (filteredIdeas.isEmpty()) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
@@ -107,11 +143,11 @@ fun IdeasScreen(
                     TranslucentCard(modifier = Modifier.fillMaxWidth()) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                "Your second brain is empty",
+                                "${if (searchQuery.isBlank()) "Your second brain is empty" else "No matches"}",
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
-                                "Use Quick Capture on Home to save any thought, link, or note.",
+                                "${if (searchQuery.isBlank()) "Use Quick Capture on Home to save any thought, link, or note." else "Try a different search."}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -121,19 +157,24 @@ fun IdeasScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 24.dp),
+                    contentPadding = PaddingValues(bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(ideas, key = { it.id }) { idea ->
+                    items(filteredIdeas, key = { it.id }) { idea ->
                         IdeaRowCard(
                             idea = idea,
                             onTogglePin = { viewModel.onTogglePin(idea) },
-                            onDelete = { ideaToDelete = idea }
+                            onDelete = { ideaToDelete = idea },
+                            onConvert = { viewModel.onConvertToTask(idea) }
                         )
                     }
                 }
             }
         }
+        FloatingActionButton(
+            onClick = { showAddDialog = true },
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 16.dp)
+        ) { Icon(Icons.Default.Add, contentDescription = "Add idea") }
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
@@ -146,12 +187,19 @@ fun IdeasScreen(
 private fun IdeaRowCard(
     idea: IdeaEntity,
     onTogglePin: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onConvert: () -> Unit
 ) {
     val timestamp = remember(idea.createdAt) {
-        Instant.ofEpochMilli(idea.createdAt)
-            .atZone(ZoneId.systemDefault())
-            .format(DateTimeFormatter.ofPattern("MMM d, yyyy • h:mm a"))
+        val diff = System.currentTimeMillis() - idea.createdAt
+        val mins = diff / 60000; val hours = mins / 60; val days = hours / 24
+        when {
+            mins < 1 -> "Just now"
+            mins < 60 -> "${mins}m ago"
+            hours < 24 -> "${hours}h ago"
+            days < 7 -> "${days}d ago"
+            else -> Instant.ofEpochMilli(idea.createdAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
+        }
     }
     TranslucentCard(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -182,6 +230,7 @@ private fun IdeaRowCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            var showMenu by remember { mutableStateOf(false) }
             Row {
                 IconButton(onClick = onTogglePin) {
                     Icon(
@@ -190,12 +239,22 @@ private fun IdeaRowCard(
                         tint = if (idea.isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        imageVector = Icons.Default.DeleteOutline,
-                        contentDescription = "Delete idea",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                Box {
+                    IconButton(onClick = { showMenu = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "More options")
+                    }
+                    DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Convert to task") },
+                            onClick = { showMenu = false; onConvert() },
+                            leadingIcon = { Icon(Icons.Default.ArrowOutward, contentDescription = null) }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                            onClick = { showMenu = false; onDelete() },
+                            leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error) }
+                        )
+                    }
                 }
             }
         }
