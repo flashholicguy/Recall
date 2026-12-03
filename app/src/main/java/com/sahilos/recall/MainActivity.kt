@@ -11,14 +11,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
 import com.sahilos.recall.core.designsystem.theme.RecallTheme
 import com.sahilos.recall.core.navigation.RecallRoute
+import com.sahilos.recall.core.navigation.RecallTabContainer
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,17 +34,16 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun RecallApp() {
-    val navController = rememberNavController()
+    var currentRoute by rememberSaveable { mutableStateOf(RecallRoute.Home.route) }
+    var pendingQuickAdd by rememberSaveable { mutableStateOf(false) }
     val destinations = listOf(RecallRoute.Home, RecallRoute.Tasks, RecallRoute.Brain)
-    val backStack by navController.currentBackStackEntryAsState()
-    val currentRoute = backStack?.destination?.route
     Scaffold(
         bottomBar = {
             NavigationBar {
                 destinations.forEach { dest ->
                     NavigationBarItem(
                         selected = currentRoute == dest.route,
-                        onClick = { navController.navigate(dest.route) },
+                        onClick = { currentRoute = dest.route },
                         icon = { Text(dest.label.first().toString()) },
                         label = { Text(dest.label) }
                     )
@@ -50,14 +51,13 @@ fun RecallApp() {
             }
         }
     ) { padding ->
-        NavHost(
-            navController = navController,
-            startDestination = RecallRoute.Home.route,
-            modifier = Modifier.padding(padding)
-        ) {
-            composable(RecallRoute.Home.route) { Text("Home - coming soon") }
-            composable(RecallRoute.Tasks.route) { Text("Tasks - coming soon") }
-            composable(RecallRoute.Brain.route) { Text("Brain - coming soon") }
-        }
+        RecallTabContainer(
+            currentRoute = currentRoute,
+            onSelectRoute = { currentRoute = it },
+            contentPadding = padding,
+            pendingQuickAdd = pendingQuickAdd,
+            onRequestQuickAdd = { pendingQuickAdd = true },
+            onConsumeQuickAdd = { pendingQuickAdd = false }
+        )
     }
 }
