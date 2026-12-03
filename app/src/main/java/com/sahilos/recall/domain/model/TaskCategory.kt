@@ -1,5 +1,6 @@
 package com.sahilos.recall.domain.model
 enum class TaskCategory(val displayName: String) {
+    INBOX("Inbox"),
     WORK("Work"),
     STUDY("Study"),
     PERSONAL_PROJECT("Personal Project"),
@@ -9,6 +10,6 @@ enum class TaskCategory(val displayName: String) {
     ADMIN("Admin");
     companion object {
         fun fromStorageValue(raw: String): TaskCategory =
-            entries.firstOrNull { it.name.equals(raw, ignoreCase = true) } ?: PERSONAL
+            entries.firstOrNull { it.name.equals(raw, ignoreCase = true) } ?: INBOX
     }
 }
