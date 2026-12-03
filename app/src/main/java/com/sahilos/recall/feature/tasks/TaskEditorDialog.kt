@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.sahilos.recall.domain.model.TaskCategory
 import com.sahilos.recall.domain.model.TaskPriority
 import com.sahilos.recall.domain.model.TaskStatus
@@ -45,7 +46,7 @@ fun TaskEditorDialog(
     val tomorrow = today.plusDays(1)
     val nextWeek = today.plusDays(7)
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(dismissOnClickOutside = false)) {
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,

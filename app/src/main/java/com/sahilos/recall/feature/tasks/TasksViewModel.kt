@@ -3,6 +3,7 @@ package com.sahilos.recall.feature.tasks
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sahilos.recall.core.common.AppResult
+import com.sahilos.recall.core.notifications.TaskReminderScheduler
 import com.sahilos.recall.domain.model.Task
 import com.sahilos.recall.domain.model.TaskCategory
 import com.sahilos.recall.domain.model.TaskFilter
@@ -37,7 +38,8 @@ class TasksViewModel @Inject constructor(
     private val upsertTaskUseCase: UpsertTaskUseCase,
     private val setTaskStatusUseCase: SetTaskStatusUseCase,
     private val deleteTaskUseCase: DeleteTaskUseCase,
-    private val restoreTaskUseCase: RestoreTaskUseCase
+    private val restoreTaskUseCase: RestoreTaskUseCase,
+    private val reminderScheduler: TaskReminderScheduler
 ) : ViewModel() {
 
     private val filterFlow = MutableStateFlow<TaskFilter>(TaskFilter.All)
@@ -177,7 +179,10 @@ class TasksViewModel @Inject constructor(
                 completedAtEpochMs = draft.completedAtEpochMs
             )
             when (val result = upsertTaskUseCase(taskToSave)) {
-                is AppResult.Success -> editorDraftFlow.value = null
+                is AppResult.Success -> {
+                    reminderScheduler.syncReminderFor(taskToSave)
+                    editorDraftFlow.value = null
+                }
                 is AppResult.Error -> {
                     editorDraftFlow.update { it?.copy(errorMessage = result.message) }
                 }
@@ -207,6 +212,7 @@ class TasksViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = deleteTaskUseCase(taskId)) {
                 is AppResult.Success -> {
+                    reminderScheduler.cancelReminder(taskId)
                     lastDeletedTaskIdFlow.value = taskId
                     bannerMessageFlow.value = "Task moved to trash."
                 }
