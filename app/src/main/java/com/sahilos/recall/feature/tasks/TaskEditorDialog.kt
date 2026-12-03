@@ -1,0 +1,196 @@
+package com.sahilos.recall.feature.tasks
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import com.sahilos.recall.domain.model.TaskCategory
+import com.sahilos.recall.domain.model.TaskPriority
+import com.sahilos.recall.domain.model.TaskStatus
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+@Composable
+fun TaskEditorDialog(
+    draft: TaskEditorDraft,
+    onTitleChanged: (String) -> Unit,
+    onDescriptionChanged: (String) -> Unit,
+    onCategoryChanged: (TaskCategory) -> Unit,
+    onPriorityChanged: (TaskPriority) -> Unit,
+    onStatusChanged: (TaskStatus) -> Unit,
+    onDueAtChanged: (Long?) -> Unit,
+    onDismiss: () -> Unit,
+    onSave: () -> Unit
+) {
+    val zoneId = ZoneId.systemDefault()
+    val today = LocalDate.now(zoneId)
+    val tomorrow = today.plusDays(1)
+    val nextWeek = today.plusDays(7)
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 4.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = if (draft.id == null) "New Task" else "Edit Task",
+                    style = MaterialTheme.typography.titleLarge
+                )
+
+                OutlinedTextField(
+                    value = draft.title,
+                    onValueChange = onTitleChanged,
+                    label = { Text("Title") },
+                    singleLine = true,
+                    isError = draft.errorMessage != null,
+                    supportingText = {
+                        draft.errorMessage?.let { Text(it) }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = draft.description,
+                    onValueChange = onDescriptionChanged,
+                    label = { Text("Description") },
+                    minLines = 2,
+                    maxLines = 4,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Text("Due Date", style = MaterialTheme.typography.labelLarge)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val todayMs = today.atStartOfDay(zoneId).toInstant().toEpochMilli()
+                    val tomorrowMs = tomorrow.atStartOfDay(zoneId).toInstant().toEpochMilli()
+                    val nextWeekMs = nextWeek.atStartOfDay(zoneId).toInstant().toEpochMilli()
+
+                    FilterChip(
+                        selected = draft.dueAtEpochMs == null,
+                        onClick = { onDueAtChanged(null) },
+                        label = { Text("None") }
+                    )
+                    FilterChip(
+                        selected = draft.dueAtEpochMs == todayMs,
+                        onClick = { onDueAtChanged(todayMs) },
+                        label = { Text("Today") }
+                    )
+                    FilterChip(
+                        selected = draft.dueAtEpochMs == tomorrowMs,
+                        onClick = { onDueAtChanged(tomorrowMs) },
+                        label = { Text("Tomorrow") }
+                    )
+                    FilterChip(
+                        selected = draft.dueAtEpochMs == nextWeekMs,
+                        onClick = { onDueAtChanged(nextWeekMs) },
+                        label = { Text("+7 Days") }
+                    )
+                }
+
+                draft.dueAtEpochMs?.let { dueMs ->
+                    val formatted = Instant.ofEpochMilli(dueMs)
+                        .atZone(zoneId)
+                        .toLocalDate()
+                        .format(DateTimeFormatter.ISO_LOCAL_DATE)
+                    Text(
+                        text = "Selected due date: $formatted",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Text("Priority", style = MaterialTheme.typography.labelLarge)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    TaskPriority.entries.forEach { priority ->
+                        FilterChip(
+                            selected = draft.priority == priority,
+                            onClick = { onPriorityChanged(priority) },
+                            label = { Text(priority.displayName) }
+                        )
+                    }
+                }
+
+                Text("Status", style = MaterialTheme.typography.labelLarge)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    TaskStatus.entries.forEach { status ->
+                        FilterChip(
+                            selected = draft.status == status,
+                            onClick = { onStatusChanged(status) },
+                            label = { Text(status.displayName) }
+                        )
+                    }
+                }
+
+                Text("Category", style = MaterialTheme.typography.labelLarge)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    TaskCategory.entries.forEach { category ->
+                        FilterChip(
+                            selected = draft.category == category,
+                            onClick = { onCategoryChanged(category) },
+                            label = { Text(category.displayName) }
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text("Cancel")
+                    }
+                    Button(onClick = onSave) {
+                        Text("Save")
+                    }
+                }
+            }
+        }
+    }
+}
