@@ -1,4 +1,7 @@
 package com.sahilos.recall
+import com.sahilos.recall.core.designsystem.components.DoodleHomeIcon
+import com.sahilos.recall.core.designsystem.components.DoodleTasksIcon
+import com.sahilos.recall.core.designsystem.components.DoodleBrainIcon
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
