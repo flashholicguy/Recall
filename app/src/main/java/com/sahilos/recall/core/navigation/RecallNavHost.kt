@@ -1,63 +1,56 @@
 package com.sahilos.recall.core.navigation
 
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import com.sahilos.recall.feature.home.HomeScreen
 import com.sahilos.recall.feature.tasks.TasksScreen
 import com.sahilos.recall.feature.tasks.TasksViewModel
 
 @Composable
-fun RecallNavHost(
-    navController: NavHostController,
+fun RecallTabContainer(
+    currentRoute: String,
+    onSelectRoute: (String) -> Unit,
     contentPadding: PaddingValues,
     pendingQuickAdd: Boolean,
     onRequestQuickAdd: () -> Unit,
     onConsumeQuickAdd: () -> Unit
 ) {
-    NavHost(
-        navController = navController,
-        startDestination = RecallRoute.Home.route,
-        enterTransition = { EnterTransition.None },
-        exitTransition = { ExitTransition.None },
-        popEnterTransition = { EnterTransition.None },
-        popExitTransition = { ExitTransition.None }
-    ) {
-        composable(RecallRoute.Home.route) {
-            HomeScreen(
-                contentPadding = contentPadding,
-                onQuickAddTask = {
-                    onRequestQuickAdd()
-                    navController.navigate(RecallRoute.Tasks.route) {
-                        popUpTo(RecallRoute.Home.route) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
-                onOpenTasks = {
-                    navController.navigate(RecallRoute.Tasks.route) {
-                        popUpTo(RecallRoute.Home.route) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                }
-            )
+    val tasksViewModel: TasksViewModel = hiltViewModel()
+    LaunchedEffect(pendingQuickAdd, currentRoute) {
+        if (pendingQuickAdd && currentRoute == RecallRoute.Tasks.route) {
+            tasksViewModel.onOpenCreateTask()
+            onConsumeQuickAdd()
         }
-        composable(RecallRoute.Tasks.route) {
-            val viewModel: TasksViewModel = hiltViewModel()
-            LaunchedEffect(pendingQuickAdd) {
-                if (pendingQuickAdd) {
-                    viewModel.onOpenCreateTask()
-                    onConsumeQuickAdd()
-                }
+    }
+
+    val isHome = currentRoute == RecallRoute.Home.route
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (isHome) {
+            Box(modifier = Modifier.fillMaxSize().zIndex(1f)) {
+                HomeScreen(
+                    contentPadding = contentPadding,
+                    onQuickAddTask = {
+                        onRequestQuickAdd()
+                        onSelectRoute(RecallRoute.Tasks.route)
+                    },
+                    onOpenTasks = { onSelectRoute(RecallRoute.Tasks.route) }
+                )
             }
-            TasksScreen(contentPadding = contentPadding, viewModel = viewModel)
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .zIndex(if (!isHome) 1f else 0f)
+                .alpha(if (!isHome) 1f else 0f)
+        ) {
+            TasksScreen(contentPadding = contentPadding, viewModel = tasksViewModel)
         }
     }
 }

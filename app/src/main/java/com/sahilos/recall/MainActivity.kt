@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,13 +15,12 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
 import com.sahilos.recall.core.designsystem.theme.RecallTheme
-import com.sahilos.recall.core.navigation.RecallNavHost
 import com.sahilos.recall.core.navigation.RecallRoute
+import com.sahilos.recall.core.navigation.RecallTabContainer
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -39,10 +39,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             RecallTheme {
-                val navController = rememberNavController()
-                val backStackEntry by navController.currentBackStackEntryAsState()
-                val currentRoute = backStackEntry?.destination?.route
+                var currentRoute by rememberSaveable { mutableStateOf(RecallRoute.Home.route) }
                 var pendingQuickAdd by remember { mutableStateOf(false) }
+
+                BackHandler(enabled = currentRoute != RecallRoute.Home.route) {
+                    currentRoute = RecallRoute.Home.route
+                }
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -50,37 +52,22 @@ class MainActivity : ComponentActivity() {
                         NavigationBar {
                             NavigationBarItem(
                                 selected = currentRoute == RecallRoute.Home.route,
-                                onClick = {
-                                    if (currentRoute != RecallRoute.Home.route) {
-                                        navController.navigate(RecallRoute.Home.route) {
-                                            popUpTo(RecallRoute.Home.route) { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    }
-                                },
+                                onClick = { currentRoute = RecallRoute.Home.route },
                                 icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
                                 label = { Text("Home") }
                             )
                             NavigationBarItem(
                                 selected = currentRoute == RecallRoute.Tasks.route,
-                                onClick = {
-                                    if (currentRoute != RecallRoute.Tasks.route) {
-                                        navController.navigate(RecallRoute.Tasks.route) {
-                                            popUpTo(RecallRoute.Home.route) { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    }
-                                },
+                                onClick = { currentRoute = RecallRoute.Tasks.route },
                                 icon = { Icon(Icons.Default.CheckCircle, contentDescription = "Tasks") },
                                 label = { Text("Tasks") }
                             )
                         }
                     }
                 ) { innerPadding ->
-                    RecallNavHost(
-                        navController = navController,
+                    RecallTabContainer(
+                        currentRoute = currentRoute,
+                        onSelectRoute = { currentRoute = it },
                         contentPadding = innerPadding,
                         pendingQuickAdd = pendingQuickAdd,
                         onRequestQuickAdd = { pendingQuickAdd = true },
