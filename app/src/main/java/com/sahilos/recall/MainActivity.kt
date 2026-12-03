@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
                 val backStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = backStackEntry?.destination?.route
-                var quickAddTrigger by remember { mutableIntStateOf(0) }
+                var pendingQuickAdd by remember { mutableStateOf(false) }
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -51,10 +51,12 @@ class MainActivity : ComponentActivity() {
                             NavigationBarItem(
                                 selected = currentRoute == RecallRoute.Home.route,
                                 onClick = {
-                                    navController.navigate(RecallRoute.Home.route) {
-                                        popUpTo(RecallRoute.Home.route) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
+                                    if (currentRoute != RecallRoute.Home.route) {
+                                        navController.navigate(RecallRoute.Home.route) {
+                                            popUpTo(RecallRoute.Home.route) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
                                     }
                                 },
                                 icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
@@ -63,10 +65,12 @@ class MainActivity : ComponentActivity() {
                             NavigationBarItem(
                                 selected = currentRoute == RecallRoute.Tasks.route,
                                 onClick = {
-                                    navController.navigate(RecallRoute.Tasks.route) {
-                                        popUpTo(RecallRoute.Home.route) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
+                                    if (currentRoute != RecallRoute.Tasks.route) {
+                                        navController.navigate(RecallRoute.Tasks.route) {
+                                            popUpTo(RecallRoute.Home.route) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
                                     }
                                 },
                                 icon = { Icon(Icons.Default.CheckCircle, contentDescription = "Tasks") },
@@ -78,8 +82,9 @@ class MainActivity : ComponentActivity() {
                     RecallNavHost(
                         navController = navController,
                         contentPadding = innerPadding,
-                        openQuickAddTrigger = quickAddTrigger,
-                        onRequestQuickAdd = { quickAddTrigger++ }
+                        pendingQuickAdd = pendingQuickAdd,
+                        onRequestQuickAdd = { pendingQuickAdd = true },
+                        onConsumeQuickAdd = { pendingQuickAdd = false }
                     )
                 }
             }

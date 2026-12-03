@@ -2,6 +2,7 @@ package com.sahilos.recall.feature.tasks
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -13,6 +14,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import com.sahilos.recall.core.designsystem.theme.priorityAccentColor
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -205,17 +208,22 @@ private fun TaskRowCard(
     onDelete: () -> Unit
 ) {
     val isDone = task.status == TaskStatus.DONE
-    val dueText = task.dueAtEpochMs?.let {
-        "Due " + Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().format(DateTimeFormatter.ISO_LOCAL_DATE)
-    }
+    val accent = priorityAccentColor(task.priority)
     TranslucentCard(modifier = Modifier.fillMaxWidth().clickable(onClick = onEdit)) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            Box(
+                modifier = Modifier
+                    .width(4.dp)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(if (isDone) accent.copy(alpha = 0.35f) else accent)
+            )
             Checkbox(checked = isDone, onCheckedChange = { onToggleDone() })
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = task.title,
                     style = MaterialTheme.typography.titleMedium,
@@ -232,11 +240,7 @@ private fun TaskRowCard(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Text(
-                    text = listOfNotNull(task.category.displayName, task.priority.displayName, task.status.displayName, dueText).joinToString(" • "),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                TaskMetaBadgeRow(task = task)
             }
             IconButton(onClick = onDelete) {
                 Icon(Icons.Default.DeleteOutline, contentDescription = "Delete task")

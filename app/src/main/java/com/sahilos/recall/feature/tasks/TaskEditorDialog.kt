@@ -17,6 +17,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import java.time.LocalTime
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -44,7 +49,10 @@ fun TaskEditorDialog(
     val zoneId = ZoneId.systemDefault()
     val today = LocalDate.now(zoneId)
     val tomorrow = today.plusDays(1)
-    val nextWeek = today.plusDays(7)
+    var showDatePicker by remember { mutableStateOf(false) }
+    var showTimePicker by remember { mutableStateOf(false) }
+    if (showDatePicker) RecallDatePickerModal(draft.dueAtEpochMs, onDueAtChanged) { showDatePicker = false }
+    if (showTimePicker && draft.dueAtEpochMs != null) RecallTimePickerModal(draft.dueAtEpochMs, onDueAtChanged) { showTimePicker = false }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(dismissOnClickOutside = false)) {
         Surface(
@@ -85,48 +93,27 @@ fun TaskEditorDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Text("Due Date", style = MaterialTheme.typography.labelLarge)
+                Text("Due Date & Reminder", style = MaterialTheme.typography.labelLarge)
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    val todayMs = today.atStartOfDay(zoneId).toInstant().toEpochMilli()
-                    val tomorrowMs = tomorrow.atStartOfDay(zoneId).toInstant().toEpochMilli()
-                    val nextWeekMs = nextWeek.atStartOfDay(zoneId).toInstant().toEpochMilli()
-
-                    FilterChip(
-                        selected = draft.dueAtEpochMs == null,
-                        onClick = { onDueAtChanged(null) },
-                        label = { Text("None") }
-                    )
-                    FilterChip(
-                        selected = draft.dueAtEpochMs == todayMs,
-                        onClick = { onDueAtChanged(todayMs) },
-                        label = { Text("Today") }
-                    )
-                    FilterChip(
-                        selected = draft.dueAtEpochMs == tomorrowMs,
-                        onClick = { onDueAtChanged(tomorrowMs) },
-                        label = { Text("Tomorrow") }
-                    )
-                    FilterChip(
-                        selected = draft.dueAtEpochMs == nextWeekMs,
-                        onClick = { onDueAtChanged(nextWeekMs) },
-                        label = { Text("+7 Days") }
-                    )
+                    val todayEveningMs = today.atTime(LocalTime.of(18, 0)).atZone(zoneId).toInstant().toEpochMilli()
+                    val tomorrowMorningMs = tomorrow.atTime(LocalTime.of(9, 0)).atZone(zoneId).toInstant().toEpochMilli()
+                    FilterChip(selected = draft.dueAtEpochMs == null, onClick = { onDueAtChanged(null) }, label = { Text("None") })
+                    FilterChip(selected = draft.dueAtEpochMs == todayEveningMs, onClick = { onDueAtChanged(todayEveningMs) }, label = { Text("Today 6 PM") })
+                    FilterChip(selected = draft.dueAtEpochMs == tomorrowMorningMs, onClick = { onDueAtChanged(tomorrowMorningMs) }, label = { Text("Tomorrow 9 AM") })
+                    FilterChip(selected = false, onClick = { showDatePicker = true }, label = { Text("Pick Date") })
+                    if (draft.dueAtEpochMs != null) {
+                        FilterChip(selected = false, onClick = { showTimePicker = true }, label = { Text("Pick Time") })
+                    }
                 }
-
                 draft.dueAtEpochMs?.let { dueMs ->
-                    val formatted = Instant.ofEpochMilli(dueMs)
-                        .atZone(zoneId)
-                        .toLocalDate()
-                        .format(DateTimeFormatter.ISO_LOCAL_DATE)
+                    val fmt = DateTimeFormatter.ofPattern("EEE, MMM d • h:mm a")
                     Text(
-                        text = "Selected due date: $formatted",
+                        text = "Scheduled: " + Instant.ofEpochMilli(dueMs).atZone(zoneId).format(fmt),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
 

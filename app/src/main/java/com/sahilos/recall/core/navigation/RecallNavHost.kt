@@ -1,5 +1,7 @@
 package com.sahilos.recall.core.navigation
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,12 +17,17 @@ import com.sahilos.recall.feature.tasks.TasksViewModel
 fun RecallNavHost(
     navController: NavHostController,
     contentPadding: PaddingValues,
-    openQuickAddTrigger: Int,
-    onRequestQuickAdd: () -> Unit
+    pendingQuickAdd: Boolean,
+    onRequestQuickAdd: () -> Unit,
+    onConsumeQuickAdd: () -> Unit
 ) {
     NavHost(
         navController = navController,
-        startDestination = RecallRoute.Home.route
+        startDestination = RecallRoute.Home.route,
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { ExitTransition.None }
     ) {
         composable(RecallRoute.Home.route) {
             HomeScreen(
@@ -44,8 +51,11 @@ fun RecallNavHost(
         }
         composable(RecallRoute.Tasks.route) {
             val viewModel: TasksViewModel = hiltViewModel()
-            LaunchedEffect(openQuickAddTrigger) {
-                if (openQuickAddTrigger > 0) viewModel.onOpenCreateTask()
+            LaunchedEffect(pendingQuickAdd) {
+                if (pendingQuickAdd) {
+                    viewModel.onOpenCreateTask()
+                    onConsumeQuickAdd()
+                }
             }
             TasksScreen(contentPadding = contentPadding, viewModel = viewModel)
         }
