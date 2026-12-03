@@ -18,9 +18,14 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,12 +49,32 @@ fun IdeasScreen(
 ) {
     val ideas by viewModel.ideas.collectAsStateWithLifecycle()
     var ideaToDelete by remember { mutableStateOf<IdeaEntity?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    // FIX: Brain me SnackbarHost hi nahi tha, isliye Undo kabhi dikha hi nahi
+    LaunchedEffect(Unit) {
+        viewModel.snackbarEvents.collect { message ->
+            if (message == "Idea deleted") {
+                // Soft delete - 4 sec ke liye Undo dikhega
+                val result = snackbarHostState.showSnackbar(
+                    message = message,
+                    actionLabel = "Undo",
+                    duration = SnackbarDuration.Short
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    viewModel.onUndoDelete()
+                }
+            } else {
+                snackbarHostState.showSnackbar(message = message)
+            }
+        }
+    }
 
     if (ideaToDelete != null) {
         AlertDialog(
             onDismissRequest = { ideaToDelete = null },
             title = { Text("Delete this idea?") },
-            text = { Text("This can't be undone from here. Are you sure?") },
+            text = { Text("You can undo this for a few seconds after deleting.") },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.onDeleteIdea(ideaToDelete!!)
@@ -62,56 +87,68 @@ fun IdeasScreen(
         )
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(contentPadding)
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(modifier = Modifier.padding(top = 12.dp)) {
-            Text("Brain", style = MaterialTheme.typography.headlineMedium)
-            Text(
-                "Captured thoughts, newest first.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(modifier = Modifier.padding(top = 12.dp)) {
+                Text("Brain", style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    "Captured thoughts, newest first.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
-        if (ideas.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                TranslucentCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            "Your second brain is empty",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(
-                            "Use Quick Capture on Home to save any thought, link, or note.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+            if (ideas.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    TranslucentCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                "Your second brain is empty",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                "Use Quick Capture on Home to save any thought, link, or note.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(ideas, key = { it.id }) { idea ->
+                        IdeaRowCard(
+                            idea = idea,
+                            onTogglePin = { viewModel.onTogglePin(idea) },
+                            onDelete = { ideaToDelete = idea }
                         )
                     }
                 }
             }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(ideas, key = { it.id }) { idea ->
-                    IdeaRowCard(
-                        idea = idea,
-                        onTogglePin = { viewModel.onTogglePin(idea) },
-                        onDelete = { ideaToDelete = idea }
-                    )
-                }
-            }
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 12.dp)
+        )
     }
 }
 

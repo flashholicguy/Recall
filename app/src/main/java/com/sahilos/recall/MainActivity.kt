@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.Window
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -17,7 +18,9 @@ import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.FrameRateCategory
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.preferredFrameRate
 import androidx.core.content.ContextCompat
 import com.sahilos.recall.core.designsystem.theme.RecallTheme
 import com.sahilos.recall.core.navigation.RecallRoute
@@ -32,6 +35,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Dynamic refresh: system jo de wahi use karo, force mat karo
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setFrameRate(
+                0f,
+                Window.FrameRateCompatibility.FRAME_RATE_COMPATIBILITY_DEFAULT,
+                Window.FrameRateChangeStrategy.FRAME_RATE_CHANGE_STRATEGY_ONLY_IF_SEAMLESS
+            )
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            window.attributes.preferMinimalPostProcessing = false
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -48,7 +63,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Scaffold(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().preferredFrameRate(FrameRateCategory.High),
                     bottomBar = {
                         NavigationBar {
                             NavigationBarItem(
