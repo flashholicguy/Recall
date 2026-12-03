@@ -10,6 +10,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.sahilos.recall.feature.home.HomeScreen
+import com.sahilos.recall.feature.ideas.IdeasScreen
 import com.sahilos.recall.feature.tasks.TasksScreen
 import com.sahilos.recall.feature.tasks.TasksViewModel
 
@@ -31,6 +32,9 @@ fun RecallTabContainer(
     }
 
     val isHome = currentRoute == RecallRoute.Home.route
+    val isTasks = currentRoute == RecallRoute.Tasks.route
+    val isBrain = currentRoute == RecallRoute.Brain.route
+
     Box(modifier = Modifier.fillMaxSize()) {
         if (isHome) {
             Box(modifier = Modifier.fillMaxSize().zIndex(1f)) {
@@ -47,10 +51,15 @@ fun RecallTabContainer(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .zIndex(if (!isHome) 1f else 0f)
-                .alpha(if (!isHome) 1f else 0f)
+                .zIndex(if (isTasks) 1f else 0f)
+                .alpha(if (isTasks) 1f else 0f)
         ) {
             TasksScreen(contentPadding = contentPadding, viewModel = tasksViewModel)
+        }
+        if (isBrain) {
+            Box(modifier = Modifier.fillMaxSize().zIndex(1f)) {
+                IdeasScreen(contentPadding = contentPadding)
+            }
         }
     }
 }

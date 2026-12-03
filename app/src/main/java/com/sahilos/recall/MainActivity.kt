@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -61,6 +62,12 @@ class MainActivity : ComponentActivity() {
                                 onClick = { currentRoute = RecallRoute.Tasks.route },
                                 icon = { Icon(Icons.Default.CheckCircle, contentDescription = "Tasks") },
                                 label = { Text("Tasks") }
+                            )
+                            NavigationBarItem(
+                                selected = currentRoute == RecallRoute.Brain.route,
+                                onClick = { currentRoute = RecallRoute.Brain.route },
+                                icon = { Icon(Icons.Default.Lightbulb, contentDescription = "Brain") },
+                                label = { Text("Brain") }
                             )
                         }
                     }
