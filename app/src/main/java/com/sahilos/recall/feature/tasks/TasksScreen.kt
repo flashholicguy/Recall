@@ -1,5 +1,4 @@
 package com.sahilos.recall.feature.tasks
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
@@ -31,7 +30,6 @@ import com.sahilos.recall.domain.model.*
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-
 @Composable
 fun TasksScreen(
     contentPadding: PaddingValues,
@@ -40,7 +38,6 @@ fun TasksScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var sortMenuExpanded by remember { mutableStateOf(false) }
-
     LaunchedEffect(state.bannerMessage) {
         val message = state.bannerMessage ?: return@LaunchedEffect
         val actionLabel = if (state.lastDeletedTaskId != null) "Undo" else null
@@ -52,7 +49,6 @@ fun TasksScreen(
         if (result == SnackbarResult.ActionPerformed) viewModel.onUndoDelete()
         viewModel.onConsumeBanner()
     }
-
     state.editorDraft?.let { draft ->
         TaskEditorDialog(
             draft = draft,
@@ -66,7 +62,6 @@ fun TasksScreen(
             onSave = viewModel::onSaveTask
         )
     }
-
     Box(modifier = Modifier.fillMaxSize().padding(contentPadding)) {
         Column(
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -134,10 +129,8 @@ fun TasksScreen(
                     }
                 }
             }
-
             ViewFilterRow(state.selectedFilter, viewModel::onSelectFilter)
             CategoryFilterRow(state.selectedFilter, viewModel::onSelectFilter)
-
             if (state.tasks.isEmpty() && !state.isLoading) {
                 TranslucentCard(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -166,21 +159,18 @@ fun TasksScreen(
                 }
             }
         }
-
         FloatingActionButton(
             onClick = { viewModel.onOpenCreateTask() },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
         ) {
             Icon(Icons.Default.Add, contentDescription = "Add task")
         }
-
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 12.dp)
         )
     }
 }
-
 @Composable
 private fun ViewFilterRow(selectedFilter: TaskFilter, onSelectFilter: (TaskFilter) -> Unit) {
     val views = listOf(
@@ -204,7 +194,6 @@ private fun ViewFilterRow(selectedFilter: TaskFilter, onSelectFilter: (TaskFilte
         }
     }
 }
-
 @Composable
 private fun CategoryFilterRow(selectedFilter: TaskFilter, onSelectFilter: (TaskFilter) -> Unit) {
     Row(
@@ -221,7 +210,6 @@ private fun CategoryFilterRow(selectedFilter: TaskFilter, onSelectFilter: (TaskF
         }
     }
 }
-
 @Composable
 private fun TaskRowCard(
     task: Task,

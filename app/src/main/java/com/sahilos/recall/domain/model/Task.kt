@@ -1,7 +1,5 @@
 package com.sahilos.recall.domain.model
-
 import java.util.UUID
-
 data class Task(
     val id: UUID = UUID.randomUUID(),
     val title: String,

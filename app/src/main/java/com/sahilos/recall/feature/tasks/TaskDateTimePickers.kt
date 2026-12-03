@@ -1,5 +1,4 @@
 package com.sahilos.recall.feature.tasks
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +15,6 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecallDatePickerModal(
@@ -29,7 +27,6 @@ fun RecallDatePickerModal(
         Instant.ofEpochMilli(it).atZone(zoneId).toLocalTime()
     } ?: LocalTime.of(9, 0)
     val state = rememberDatePickerState(initialSelectedDateMillis = initialEpochMs)
-
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
@@ -44,7 +41,6 @@ fun RecallDatePickerModal(
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     ) { DatePicker(state = state) }
 }
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecallTimePickerModal(
@@ -55,7 +51,6 @@ fun RecallTimePickerModal(
     val zoneId = ZoneId.systemDefault()
     val zoned = Instant.ofEpochMilli(initialEpochMs).atZone(zoneId)
     val state = rememberTimePickerState(initialHour = zoned.hour, initialMinute = zoned.minute)
-
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Column(

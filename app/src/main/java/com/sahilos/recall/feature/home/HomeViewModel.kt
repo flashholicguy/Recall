@@ -1,5 +1,4 @@
 package com.sahilos.recall.feature.home
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sahilos.recall.core.notifications.TaskReminderScheduler
@@ -14,21 +13,18 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     taskRepository: TaskRepository,
     private val setTaskStatusUseCase: SetTaskStatusUseCase,
     private val reminderScheduler: TaskReminderScheduler
 ) : ViewModel() {
-
     val summary: StateFlow<DashboardSummary> = taskRepository.observeDashboardSummary()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
             initialValue = DashboardSummary()
         )
-
     fun onToggleTaskDone(task: Task) {
         viewModelScope.launch {
             val nextStatus = if (task.status == TaskStatus.DONE) {

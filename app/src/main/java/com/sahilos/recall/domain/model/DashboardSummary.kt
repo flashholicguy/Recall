@@ -1,5 +1,4 @@
 package com.sahilos.recall.domain.model
-
 data class DashboardSummary(
     val overdueTasks: List<Task> = emptyList(),
     val todayTasks: List<Task> = emptyList(),
@@ -10,7 +9,6 @@ data class DashboardSummary(
 ) {
     val totalCount: Int
         get() = completedCount + activeCount
-
     val completionProgress: Float
         get() = if (totalCount == 0) 0f else completedCount.toFloat() / totalCount.toFloat()
 }

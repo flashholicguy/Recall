@@ -1,5 +1,4 @@
 package com.sahilos.recall.feature.home
-
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -22,7 +21,6 @@ import com.sahilos.recall.core.designsystem.components.TranslucentCard
 import com.sahilos.recall.domain.model.Task
 import com.sahilos.recall.domain.model.TaskStatus
 import com.sahilos.recall.feature.ideas.IdeaViewModel
-
 @Composable
 fun HomeScreen(
     contentPadding: PaddingValues,
@@ -32,7 +30,6 @@ fun HomeScreen(
 ) {
     val summary by viewModel.summary.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -66,11 +63,9 @@ fun HomeScreen(
                     }
                 }
             }
-
             item {
                 QuickCaptureCard(snackbarHostState = snackbarHostState)
             }
-
             item {
                 TranslucentCard(modifier = Modifier.fillMaxWidth()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -91,14 +86,12 @@ fun HomeScreen(
                     }
                 }
             }
-
             if (summary.overdueTasks.isNotEmpty()) {
                 item { Text("Overdue (${summary.overdueTasks.size})", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error) }
                 items(summary.overdueTasks, key = { "overdue_${it.id}" }) { task ->
                     DashboardTaskItem(task = task, onToggleDone = { viewModel.onToggleTaskDone(task) }, onOpenTasks = onOpenTasks)
                 }
             }
-
             item { Text("Today (${summary.todayTasks.size})", style = MaterialTheme.typography.titleMedium) }
             if (summary.todayTasks.isEmpty()) {
                 item {
@@ -111,7 +104,6 @@ fun HomeScreen(
                     DashboardTaskItem(task = task, onToggleDone = { viewModel.onToggleTaskDone(task) }, onOpenTasks = onOpenTasks)
                 }
             }
-
             if (summary.upcomingTasks.isNotEmpty()) {
                 item { Text("Upcoming (${summary.upcomingTasks.size})", style = MaterialTheme.typography.titleMedium) }
                 items(summary.upcomingTasks.take(5), key = { "upcoming_${it.id}" }) { task ->
@@ -119,7 +111,6 @@ fun HomeScreen(
                 }
             }
         }
-
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
@@ -128,14 +119,12 @@ fun HomeScreen(
         )
     }
 }
-
 @Composable
 private fun QuickCaptureCard(
     snackbarHostState: SnackbarHostState,
     ideaViewModel: IdeaViewModel = hiltViewModel()
 ) {
     val captureText by ideaViewModel.captureText.collectAsStateWithLifecycle()
-
     LaunchedEffect(Unit) {
         ideaViewModel.snackbarEvents.collect { message ->
             snackbarHostState.showSnackbar(
@@ -144,7 +133,6 @@ private fun QuickCaptureCard(
             )
         }
     }
-
     TranslucentCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Quick Capture", style = MaterialTheme.typography.titleMedium)
@@ -173,7 +161,6 @@ private fun QuickCaptureCard(
         }
     }
 }
-
 @Composable
 private fun DashboardTaskItem(task: Task, onToggleDone: () -> Unit, onOpenTasks: () -> Unit) {
     val isDone = task.status == TaskStatus.DONE

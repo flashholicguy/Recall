@@ -1,5 +1,4 @@
 package com.sahilos.recall.core.notifications
-
 import android.Manifest
 import android.app.PendingIntent
 import android.content.Context
@@ -14,7 +13,6 @@ import com.sahilos.recall.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
-
 @Singleton
 class RecallNotificationManager @Inject constructor(
     @ApplicationContext private val context: Context
@@ -29,7 +27,6 @@ class RecallNotificationManager @Inject constructor(
             NotificationManagerCompat.from(context).areNotificationsEnabled()
         }
     }
-
     fun showTaskReminder(notificationId: Int, title: String, body: String) {
         if (!canPostNotifications()) return
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -51,7 +48,6 @@ class RecallNotificationManager @Inject constructor(
             .build()
         NotificationManagerCompat.from(context).notify(notificationId, notification)
     }
-
     fun showBackupStatus(notificationId: Int, title: String, body: String) {
         if (!canPostNotifications()) return
         val notification = NotificationCompat.Builder(context, NotificationChannels.BACKUP_STATUS_ID)

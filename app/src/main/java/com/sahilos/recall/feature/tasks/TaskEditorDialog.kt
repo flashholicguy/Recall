@@ -1,5 +1,4 @@
 package com.sahilos.recall.feature.tasks
-
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,7 +32,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-
 @Composable
 fun TaskEditorDialog(
     draft: TaskEditorDraft,
@@ -53,7 +51,6 @@ fun TaskEditorDialog(
     var showTimePicker by remember { mutableStateOf(false) }
     if (showDatePicker) RecallDatePickerModal(draft.dueAtEpochMs, onDueAtChanged) { showDatePicker = false }
     if (showTimePicker && draft.dueAtEpochMs != null) RecallTimePickerModal(draft.dueAtEpochMs, onDueAtChanged) { showTimePicker = false }
-
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(dismissOnClickOutside = false)) {
         Surface(
             shape = RoundedCornerShape(24.dp),
@@ -71,7 +68,6 @@ fun TaskEditorDialog(
                     text = if (draft.id == null) "New Task" else "Edit Task",
                     style = MaterialTheme.typography.titleLarge
                 )
-
                 OutlinedTextField(
                     value = draft.title,
                     onValueChange = onTitleChanged,
@@ -83,7 +79,6 @@ fun TaskEditorDialog(
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
-
                 OutlinedTextField(
                     value = draft.description,
                     onValueChange = onDescriptionChanged,
@@ -92,7 +87,6 @@ fun TaskEditorDialog(
                     maxLines = 4,
                     modifier = Modifier.fillMaxWidth()
                 )
-
                 Text("Due Date & Reminder", style = MaterialTheme.typography.labelLarge)
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -116,7 +110,6 @@ fun TaskEditorDialog(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-
                 Text("Priority", style = MaterialTheme.typography.labelLarge)
                 Row(
                     modifier = Modifier
@@ -132,7 +125,6 @@ fun TaskEditorDialog(
                         )
                     }
                 }
-
                 Text("Status", style = MaterialTheme.typography.labelLarge)
                 Row(
                     modifier = Modifier
@@ -148,7 +140,6 @@ fun TaskEditorDialog(
                         )
                     }
                 }
-
                 Text("Category", style = MaterialTheme.typography.labelLarge)
                 Row(
                     modifier = Modifier
@@ -164,7 +155,6 @@ fun TaskEditorDialog(
                         )
                     }
                 }
-
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

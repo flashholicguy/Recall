@@ -1,5 +1,4 @@
 package com.sahilos.recall.feature.tasks
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sahilos.recall.core.common.AppResult
@@ -30,7 +29,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class TasksViewModel @Inject constructor(
@@ -41,14 +39,12 @@ class TasksViewModel @Inject constructor(
     private val restoreTaskUseCase: RestoreTaskUseCase,
     private val reminderScheduler: TaskReminderScheduler
 ) : ViewModel() {
-
     private val filterFlow = MutableStateFlow<TaskFilter>(TaskFilter.All)
     private val sortFlow = MutableStateFlow(TaskSort.DUE_DATE_ASC)
     private val searchFlow = MutableStateFlow("")
     private val editorDraftFlow = MutableStateFlow<TaskEditorDraft?>(null)
     private val lastDeletedTaskIdFlow = MutableStateFlow<UUID?>(null)
     private val bannerMessageFlow = MutableStateFlow<String?>(null)
-
     private val queryStream = combine(
         filterFlow,
         sortFlow,
@@ -58,7 +54,6 @@ class TasksViewModel @Inject constructor(
     }.flatMapLatest { (filter, sort, query) ->
         observeTasksUseCase(filter = filter, sort = sort, searchQuery = query)
     }
-
     val uiState: StateFlow<TasksUiState> = combine(
         queryStream,
         filterFlow,
@@ -76,7 +71,6 @@ class TasksViewModel @Inject constructor(
         val draft = values[4] as TaskEditorDraft?
         val deletedId = values[5] as UUID?
         val banner = values[6] as String?
-
         TasksUiState(
             tasks = tasks,
             selectedFilter = filter,
@@ -92,19 +86,15 @@ class TasksViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5_000L),
         initialValue = TasksUiState()
     )
-
     fun onSelectFilter(filter: TaskFilter) {
         filterFlow.value = filter
     }
-
     fun onSelectSort(sort: TaskSort) {
         sortFlow.value = sort
     }
-
     fun onSearchQueryChanged(query: String) {
         searchFlow.value = query
     }
-
     fun onOpenCreateTask(defaultCategory: TaskCategory = TaskCategory.PERSONAL) {
         editorDraftFlow.value = TaskEditorDraft(
             category = if (filterFlow.value is TaskFilter.ByCategory) {
@@ -114,7 +104,6 @@ class TasksViewModel @Inject constructor(
             }
         )
     }
-
     fun onOpenEditTask(task: Task) {
         editorDraftFlow.value = TaskEditorDraft(
             id = task.id,
@@ -129,39 +118,30 @@ class TasksViewModel @Inject constructor(
             completedAtEpochMs = task.completedAtEpochMs
         )
     }
-
     fun onDismissEditor() {
         editorDraftFlow.value = null
     }
-
     fun onDraftTitleChanged(title: String) {
         editorDraftFlow.update { it?.copy(title = title, errorMessage = null) }
     }
-
     fun onDraftDescriptionChanged(description: String) {
         editorDraftFlow.update { it?.copy(description = description) }
     }
-
     fun onDraftCategoryChanged(category: TaskCategory) {
         editorDraftFlow.update { it?.copy(category = category) }
     }
-
     fun onDraftPriorityChanged(priority: TaskPriority) {
         editorDraftFlow.update { it?.copy(priority = priority) }
     }
-
     fun onDraftStatusChanged(status: TaskStatus) {
         editorDraftFlow.update { it?.copy(status = status) }
     }
-
     fun onDraftDueAtChanged(dueAtEpochMs: Long?) {
         editorDraftFlow.update { it?.copy(dueAtEpochMs = dueAtEpochMs) }
     }
-
     fun onDraftScheduledAtChanged(scheduledAtEpochMs: Long?) {
         editorDraftFlow.update { it?.copy(scheduledAtEpochMs = scheduledAtEpochMs) }
     }
-
     fun onSaveTask() {
         val draft = editorDraftFlow.value ?: return
         viewModelScope.launch {
@@ -189,7 +169,6 @@ class TasksViewModel @Inject constructor(
             }
         }
     }
-
     fun onToggleTaskCompleted(task: Task) {
         val nextStatus = if (task.status == TaskStatus.DONE) {
             TaskStatus.NOT_STARTED
@@ -198,7 +177,6 @@ class TasksViewModel @Inject constructor(
         }
         onChangeTaskStatus(task.id, nextStatus)
     }
-
     fun onChangeTaskStatus(taskId: UUID, status: TaskStatus) {
         viewModelScope.launch {
             when (val result = setTaskStatusUseCase(taskId, status)) {
@@ -207,7 +185,6 @@ class TasksViewModel @Inject constructor(
             }
         }
     }
-
     fun onDeleteTask(taskId: UUID) {
         viewModelScope.launch {
             when (val result = deleteTaskUseCase(taskId)) {
@@ -220,7 +197,6 @@ class TasksViewModel @Inject constructor(
             }
         }
     }
-
     fun onUndoDelete() {
         val deletedId = lastDeletedTaskIdFlow.value ?: return
         viewModelScope.launch {
@@ -233,7 +209,6 @@ class TasksViewModel @Inject constructor(
             }
         }
     }
-
     fun onConsumeBanner() {
         bannerMessageFlow.value = null
     }

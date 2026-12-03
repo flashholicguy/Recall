@@ -1,5 +1,4 @@
 package com.sahilos.recall.data.repository
-
 import com.sahilos.recall.core.common.AppResult
 import com.sahilos.recall.core.common.ClockProvider
 import com.sahilos.recall.core.common.DispatcherProvider
@@ -22,14 +21,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-
 @Singleton
 class TaskRepositoryImpl @Inject constructor(
     private val taskDao: TaskDao,
     private val clockProvider: ClockProvider,
     private val dispatchers: DispatcherProvider
 ) : TaskRepository {
-
     override fun observeTasks(
         filter: TaskFilter,
         sort: TaskSort,
@@ -41,7 +38,6 @@ class TaskRepositoryImpl @Inject constructor(
             val startOfToday = today.startOfDayEpochMs(zoneId)
             val endOfTodayExclusive = today.endOfDayExclusiveEpochMs(zoneId)
             val normalizedQuery = searchQuery.trim().lowercase()
-
             entities.asSequence()
                 .map { it.toDomain() }
                 .filter { task -> matchesFilter(task, filter, startOfToday, endOfTodayExclusive) }
@@ -50,12 +46,10 @@ class TaskRepositoryImpl @Inject constructor(
                 .toList()
         }
         .flowOn(dispatchers.default)
-
     override fun observeTaskById(id: UUID): Flow<Task?> =
         taskDao.observeTaskById(id.toString())
             .map { it?.toDomain() }
             .flowOn(dispatchers.io)
-
     override fun observeDashboardSummary(): Flow<DashboardSummary> =
         taskDao.observeAllActiveTasks()
             .map { entities ->
@@ -63,19 +57,15 @@ class TaskRepositoryImpl @Inject constructor(
                 val today = Instant.ofEpochMilli(clockProvider.nowEpochMs()).atZone(zoneId).toLocalDate()
                 val startOfToday = today.startOfDayEpochMs(zoneId)
                 val endOfTodayExclusive = today.endOfDayExclusiveEpochMs(zoneId)
-
                 val allTasks = entities.map { it.toDomain() }
                 val nonTerminal = allTasks.filter { !it.status.isTerminal }
-
                 val overdue = nonTerminal
                     .filter { task ->
                         val due = task.dueAtEpochMs
                         due != null && due < startOfToday
                     }
                     .sortedWith(comparatorFor(TaskSort.DUE_DATE_ASC))
-
                 val overdueIds = overdue.map { it.id }.toSet()
-
                 val todayTasks = nonTerminal
                     .filter { task ->
                         if (task.id in overdueIds) return@filter false
@@ -84,7 +74,6 @@ class TaskRepositoryImpl @Inject constructor(
                         dueToday || scheduledToday
                     }
                     .sortedWith(comparatorFor(TaskSort.SCHEDULED_ASC))
-
                 val upcoming = nonTerminal
                     .filter { task ->
                         if (task.id in overdueIds) return@filter false
@@ -93,14 +82,11 @@ class TaskRepositoryImpl @Inject constructor(
                         dueAfterToday || scheduledAfterToday
                     }
                     .sortedWith(comparatorFor(TaskSort.DUE_DATE_ASC))
-
                 val recent = allTasks
                     .sortedByDescending { it.updatedAtEpochMs }
                     .take(5)
-
                 val completedCount = allTasks.count { it.status == TaskStatus.DONE }
                 val activeCount = allTasks.count { it.status != TaskStatus.DONE && it.status != TaskStatus.CANCELLED }
-
                 DashboardSummary(
                     overdueTasks = overdue,
                     todayTasks = todayTasks,
@@ -111,7 +97,6 @@ class TaskRepositoryImpl @Inject constructor(
                 )
             }
             .flowOn(dispatchers.default)
-
     override suspend fun upsertTask(task: Task): AppResult<Unit> = withContext(dispatchers.io) {
         try {
             if (task.title.isBlank()) {
@@ -134,7 +119,6 @@ class TaskRepositoryImpl @Inject constructor(
             AppResult.Error("Failed to save task.", t)
         }
     }
-
     override suspend fun setTaskStatus(
         id: UUID,
         status: TaskStatus,
@@ -153,7 +137,6 @@ class TaskRepositoryImpl @Inject constructor(
             AppResult.Error("Failed to update task status.", t)
         }
     }
-
     override suspend fun softDeleteTask(
         id: UUID,
         deletedAtEpochMs: Long
@@ -165,7 +148,6 @@ class TaskRepositoryImpl @Inject constructor(
             AppResult.Error("Failed to delete task.", t)
         }
     }
-
     override suspend fun restoreTask(
         id: UUID,
         restoredAtEpochMs: Long
@@ -177,7 +159,6 @@ class TaskRepositoryImpl @Inject constructor(
             AppResult.Error("Failed to restore task.", t)
         }
     }
-
     override suspend fun purgeDeletedBefore(cutoffEpochMs: Long): AppResult<Int> =
         withContext(dispatchers.io) {
             try {
@@ -187,7 +168,6 @@ class TaskRepositoryImpl @Inject constructor(
                 AppResult.Error("Failed to purge deleted tasks.", t)
             }
         }
-
     private fun matchesFilter(
         task: Task,
         filter: TaskFilter,
@@ -208,14 +188,12 @@ class TaskRepositoryImpl @Inject constructor(
             )
         is TaskFilter.ByCategory -> !task.status.isTerminal && task.category == filter.category
     }
-
     private fun matchesQuery(task: Task, query: String): Boolean {
         if (query.isEmpty()) return true
         return task.title.lowercase().contains(query) ||
             task.description.lowercase().contains(query) ||
             task.category.displayName.lowercase().contains(query)
     }
-
     private fun comparatorFor(sort: TaskSort): Comparator<Task> = when (sort) {
         TaskSort.DUE_DATE_ASC -> compareBy<Task>(
             { it.dueAtEpochMs == null },

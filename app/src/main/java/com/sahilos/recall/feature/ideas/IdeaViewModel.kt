@@ -1,5 +1,4 @@
 package com.sahilos.recall.feature.ideas
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sahilos.recall.data.local.entity.IdeaEntity
@@ -14,31 +13,24 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
 @HiltViewModel
 class IdeaViewModel @Inject constructor(
     private val ideaRepository: IdeaRepository
 ) : ViewModel() {
-
     val ideas: StateFlow<List<IdeaEntity>> = ideaRepository.observeAllIdeas()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = emptyList()
         )
-
     private val _captureText = MutableStateFlow("")
     val captureText: StateFlow<String> = _captureText.asStateFlow()
-
     private val _snackbarEvents = MutableSharedFlow<String>(extraBufferCapacity = 5)
     val snackbarEvents = _snackbarEvents.asSharedFlow()
-
     private var lastDeleted: IdeaEntity? = null
-
     fun onCaptureTextChanged(value: String) {
         _captureText.value = value
     }
-
     fun onSaveCapturedIdea() {
         val trimmed = _captureText.value.trim()
         if (trimmed.isEmpty()) return
@@ -52,7 +44,6 @@ class IdeaViewModel @Inject constructor(
             }
         }
     }
-
     fun onTogglePin(idea: IdeaEntity) {
         viewModelScope.launch {
             try {
@@ -62,7 +53,6 @@ class IdeaViewModel @Inject constructor(
             }
         }
     }
-
     fun onDeleteIdea(idea: IdeaEntity) {
         viewModelScope.launch {
             try {
@@ -74,14 +64,12 @@ class IdeaViewModel @Inject constructor(
             }
         }
     }
-
     fun onUndoDelete() {
         val deleted = lastDeleted ?: return
         lastDeleted = null
         viewModelScope.launch {
             try {
                 ideaRepository.saveIdea(deleted.text)
-                // Note: re-saved with new id/timestamp, keeps it simple and safe
             } catch (e: Exception) {
                 _snackbarEvents.emit("Couldn't restore idea.")
             }

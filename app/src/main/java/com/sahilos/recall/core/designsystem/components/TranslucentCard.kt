@@ -1,5 +1,4 @@
 package com.sahilos.recall.core.designsystem.components
-
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -14,7 +13,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-
 @Composable
 fun TranslucentCard(
     modifier: Modifier = Modifier,
@@ -29,7 +27,6 @@ fun TranslucentCard(
             scheme.outlineVariant.copy(alpha = 0.18f)
         )
     )
-
     Surface(
         modifier = modifier,
         shape = shape,

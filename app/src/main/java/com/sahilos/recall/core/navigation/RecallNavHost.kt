@@ -1,5 +1,4 @@
 package com.sahilos.recall.core.navigation
-
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,7 +7,6 @@ import com.sahilos.recall.feature.home.HomeScreen
 import com.sahilos.recall.feature.ideas.IdeasScreen
 import com.sahilos.recall.feature.tasks.TasksScreen
 import com.sahilos.recall.feature.tasks.TasksViewModel
-
 @Composable
 fun RecallTabContainer(
     currentRoute: String,
@@ -18,8 +16,6 @@ fun RecallTabContainer(
     onRequestQuickAdd: () -> Unit,
     onConsumeQuickAdd: () -> Unit
 ) {
-    // FIX: Only create TasksViewModel when Tasks tab is actually visible.
-    // Before: TasksScreen was always composed with alpha(0f) - invisible but alive + stealing touches.
     when (currentRoute) {
         RecallRoute.Home.route -> {
             HomeScreen(

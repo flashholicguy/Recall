@@ -1,5 +1,4 @@
 package com.sahilos.recall.feature.ideas
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,7 +40,6 @@ import com.sahilos.recall.data.local.entity.IdeaEntity
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-
 @Composable
 fun IdeasScreen(
     contentPadding: PaddingValues,
@@ -50,12 +48,9 @@ fun IdeasScreen(
     val ideas by viewModel.ideas.collectAsStateWithLifecycle()
     var ideaToDelete by remember { mutableStateOf<IdeaEntity?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
-
-    // FIX: Brain me SnackbarHost hi nahi tha, isliye Undo kabhi dikha hi nahi
     LaunchedEffect(Unit) {
         viewModel.snackbarEvents.collect { message ->
             if (message == "Idea deleted") {
-                // Soft delete - 4 sec ke liye Undo dikhega
                 val result = snackbarHostState.showSnackbar(
                     message = message,
                     actionLabel = "Undo",
@@ -69,7 +64,6 @@ fun IdeasScreen(
             }
         }
     }
-
     if (ideaToDelete != null) {
         AlertDialog(
             onDismissRequest = { ideaToDelete = null },
@@ -86,7 +80,6 @@ fun IdeasScreen(
             }
         )
     }
-
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -106,7 +99,6 @@ fun IdeasScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-
             if (ideas.isEmpty()) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -142,7 +134,6 @@ fun IdeasScreen(
                 }
             }
         }
-
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
@@ -151,7 +142,6 @@ fun IdeasScreen(
         )
     }
 }
-
 @Composable
 private fun IdeaRowCard(
     idea: IdeaEntity,
@@ -163,7 +153,6 @@ private fun IdeaRowCard(
             .atZone(ZoneId.systemDefault())
             .format(DateTimeFormatter.ofPattern("MMM d, yyyy • h:mm a"))
     }
-
     TranslucentCard(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),

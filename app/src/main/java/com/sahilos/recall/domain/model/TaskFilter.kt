@@ -1,5 +1,4 @@
 package com.sahilos.recall.domain.model
-
 sealed interface TaskFilter {
     data object All : TaskFilter
     data object Inbox : TaskFilter

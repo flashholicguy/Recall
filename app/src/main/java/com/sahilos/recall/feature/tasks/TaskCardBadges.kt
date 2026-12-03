@@ -1,5 +1,4 @@
 package com.sahilos.recall.feature.tasks
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -18,14 +17,12 @@ import com.sahilos.recall.domain.model.TaskStatus
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-
 @Composable
 fun TaskMetaBadgeRow(task: Task) {
     val accent = priorityAccentColor(task.priority)
     val isOverdue = task.dueAtEpochMs != null &&
         task.dueAtEpochMs < System.currentTimeMillis() &&
         task.status != TaskStatus.DONE
-
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         MetaPill(
             text = task.priority.displayName,
@@ -48,7 +45,6 @@ fun TaskMetaBadgeRow(task: Task) {
         }
     }
 }
-
 @Composable
 private fun MetaPill(text: String, containerColor: Color, contentColor: Color) {
     Text(

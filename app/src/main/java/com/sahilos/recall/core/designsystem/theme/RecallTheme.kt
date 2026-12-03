@@ -27,7 +27,6 @@ fun RecallTheme(
         darkTheme -> RecallDarkColorScheme
         else -> RecallLightColorScheme
     }
-
     MaterialTheme(
         colorScheme = colorScheme,
         typography = RecallTypography,

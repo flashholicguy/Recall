@@ -1,5 +1,4 @@
 package com.sahilos.recall.domain.model
-
 enum class TaskSort(val label: String) {
     DUE_DATE_ASC("Due Date"),
     SCHEDULED_ASC("Scheduled Time"),

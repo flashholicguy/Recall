@@ -1,24 +1,18 @@
 package com.sahilos.recall.data.local.dao
-
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.sahilos.recall.data.local.entity.TaskEntity
 import kotlinx.coroutines.flow.Flow
-
 @Dao
 interface TaskDao {
-
     @Query("SELECT * FROM tasks WHERE is_deleted = 0 ORDER BY updated_at DESC")
     fun observeAllActiveTasks(): Flow<List<TaskEntity>>
-
     @Query("SELECT * FROM tasks WHERE id = :id LIMIT 1")
     fun observeTaskById(id: String): Flow<TaskEntity?>
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertTask(entity: TaskEntity)
-
     @Query(
         """
         UPDATE tasks
@@ -34,7 +28,6 @@ interface TaskDao {
         completedAt: Long?,
         updatedAt: Long
     )
-
     @Query(
         """
         UPDATE tasks
@@ -44,7 +37,6 @@ interface TaskDao {
         """
     )
     suspend fun softDeleteTask(id: String, updatedAt: Long)
-
     @Query(
         """
         UPDATE tasks
@@ -54,7 +46,6 @@ interface TaskDao {
         """
     )
     suspend fun restoreTask(id: String, updatedAt: Long)
-
     @Query("DELETE FROM tasks WHERE is_deleted = 1 AND updated_at < :cutoffEpochMs")
     suspend fun deleteSoftDeletedBefore(cutoffEpochMs: Long): Int
 }

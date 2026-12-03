@@ -1,5 +1,4 @@
 package com.sahilos.recall
-
 import com.sahilos.recall.data.local.entity.TaskEntity
 import com.sahilos.recall.data.mapper.toDomain
 import com.sahilos.recall.data.mapper.toEntity
@@ -10,9 +9,7 @@ import com.sahilos.recall.domain.model.TaskStatus
 import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Test
-
 class TaskMapperTest {
-
     @Test
     fun `round trip between Task domain model and TaskEntity preserves fields`() {
         val id = UUID.fromString("11111111-1111-1111-1111-111111111111")
@@ -30,10 +27,8 @@ class TaskMapperTest {
             completedAtEpochMs = null,
             isDeleted = false
         )
-
         val entity = task.toEntity()
         val roundTripped = entity.toDomain()
-
         assertEquals(id.toString(), entity.id)
         assertEquals("Verify ODU signal alignment", entity.title)
         assertEquals("Check SNR and RSRP values", entity.description)
@@ -43,7 +38,6 @@ class TaskMapperTest {
         assertEquals(roundTripped.status, TaskStatus.IN_PROGRESS)
         assertEquals(roundTripped.dueAtEpochMs, 1_765_000_000_000L)
     }
-
     @Test
     fun `unknown enum strings map safely to fallback values`() {
         val entity = TaskEntity(
@@ -60,7 +54,6 @@ class TaskMapperTest {
             completedAt = null,
             isDeleted = false
         )
-
         val domain = entity.toDomain()
         assertEquals(TaskCategory.PERSONAL, domain.category)
         assertEquals(TaskPriority.NORMAL, domain.priority)

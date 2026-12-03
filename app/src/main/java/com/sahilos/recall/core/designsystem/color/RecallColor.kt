@@ -1,9 +1,7 @@
 package com.sahilos.recall.core.designsystem.color
-
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
-
 val RecallLightColorScheme = lightColorScheme(
     primary = Color(0xFF1B5799),
     onPrimary = Color(0xFFFFFFFF),
@@ -35,7 +33,6 @@ val RecallLightColorScheme = lightColorScheme(
     surfaceContainerHigh = Color(0xFFE4E9F0),
     surfaceContainerHighest = Color(0xFFDEE3EB),
 )
-
 val RecallDarkColorScheme = darkColorScheme(
     primary = Color(0xFFA8C8FF),
     onPrimary = Color(0xFF003063),

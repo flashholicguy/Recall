@@ -1,5 +1,4 @@
 package com.sahilos.recall.core.notifications
-
 import android.content.Context
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
@@ -12,7 +11,6 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
-
 @Singleton
 class TaskReminderScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -43,10 +41,8 @@ class TaskReminderScheduler @Inject constructor(
             .build()
         workManager.enqueueUniqueWork(workName, ExistingWorkPolicy.REPLACE, request)
     }
-
     fun cancelReminder(taskId: UUID) {
         WorkManager.getInstance(context).cancelUniqueWork(workNameFor(taskId))
     }
-
     private fun workNameFor(id: UUID): String = "task_reminder_$id"
 }

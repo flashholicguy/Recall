@@ -1,5 +1,4 @@
 package com.sahilos.recall.feature.tasks
-
 import com.sahilos.recall.domain.model.Task
 import com.sahilos.recall.domain.model.TaskCategory
 import com.sahilos.recall.domain.model.TaskFilter
@@ -7,7 +6,6 @@ import com.sahilos.recall.domain.model.TaskPriority
 import com.sahilos.recall.domain.model.TaskSort
 import com.sahilos.recall.domain.model.TaskStatus
 import java.util.UUID
-
 data class TaskEditorDraft(
     val id: UUID? = null,
     val title: String = "",
@@ -21,7 +19,6 @@ data class TaskEditorDraft(
     val completedAtEpochMs: Long? = null,
     val errorMessage: String? = null
 )
-
 data class TasksUiState(
     val tasks: List<Task> = emptyList(),
     val selectedFilter: TaskFilter = TaskFilter.All,
