@@ -44,7 +44,7 @@ fun RecallApp() {
                     NavigationBarItem(
                         selected = currentRoute == dest.route,
                         onClick = { currentRoute = dest.route },
-                        icon = { when (dest.route) { RecallRoute.Home.route -> DoodleHomeIcon() RecallRoute.Tasks.route -> DoodleTasksIcon() else -> DoodleBrainIcon() } },
+                        icon = { if (dest.route == RecallRoute.Home.route) DoodleHomeIcon() else if (dest.route == RecallRoute.Tasks.route) DoodleTasksIcon() else DoodleBrainIcon() },
                         label = { Text(dest.label) }
                     )
                 }
