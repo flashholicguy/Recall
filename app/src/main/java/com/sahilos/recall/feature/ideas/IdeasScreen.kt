@@ -14,12 +14,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +43,24 @@ fun IdeasScreen(
     viewModel: IdeaViewModel = hiltViewModel()
 ) {
     val ideas by viewModel.ideas.collectAsStateWithLifecycle()
+    var ideaToDelete by remember { mutableStateOf<IdeaEntity?>(null) }
+
+    if (ideaToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { ideaToDelete = null },
+            title = { Text("Delete this idea?") },
+            text = { Text("This can't be undone from here. Are you sure?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.onDeleteIdea(ideaToDelete!!)
+                    ideaToDelete = null
+                }) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { ideaToDelete = null }) { Text("Cancel") }
+            }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -84,7 +107,7 @@ fun IdeasScreen(
                     IdeaRowCard(
                         idea = idea,
                         onTogglePin = { viewModel.onTogglePin(idea) },
-                        onDelete = { viewModel.onDeleteIdea(idea) }
+                        onDelete = { ideaToDelete = idea }
                     )
                 }
             }
@@ -98,9 +121,11 @@ private fun IdeaRowCard(
     onTogglePin: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val timestamp = Instant.ofEpochMilli(idea.createdAt)
-        .atZone(ZoneId.systemDefault())
-        .format(DateTimeFormatter.ofPattern("MMM d, yyyy • h:mm a"))
+    val timestamp = remember(idea.createdAt) {
+        Instant.ofEpochMilli(idea.createdAt)
+            .atZone(ZoneId.systemDefault())
+            .format(DateTimeFormatter.ofPattern("MMM d, yyyy • h:mm a"))
+    }
 
     TranslucentCard(modifier = Modifier.fillMaxWidth()) {
         Row(

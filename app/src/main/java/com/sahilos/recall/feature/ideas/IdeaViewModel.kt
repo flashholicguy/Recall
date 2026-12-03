@@ -30,8 +30,10 @@ class IdeaViewModel @Inject constructor(
     private val _captureText = MutableStateFlow("")
     val captureText: StateFlow<String> = _captureText.asStateFlow()
 
-    private val _snackbarEvents = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    private val _snackbarEvents = MutableSharedFlow<String>(extraBufferCapacity = 5)
     val snackbarEvents = _snackbarEvents.asSharedFlow()
+
+    private var lastDeleted: IdeaEntity? = null
 
     fun onCaptureTextChanged(value: String) {
         _captureText.value = value
@@ -41,21 +43,48 @@ class IdeaViewModel @Inject constructor(
         val trimmed = _captureText.value.trim()
         if (trimmed.isEmpty()) return
         viewModelScope.launch {
-            ideaRepository.saveIdea(trimmed)
-            _captureText.value = ""
-            _snackbarEvents.tryEmit("Saved to your brain")
+            try {
+                ideaRepository.saveIdea(trimmed)
+                _captureText.value = ""
+                _snackbarEvents.emit("Saved to your brain")
+            } catch (e: Exception) {
+                _snackbarEvents.emit("Couldn't save idea. Try again.")
+            }
         }
     }
 
     fun onTogglePin(idea: IdeaEntity) {
         viewModelScope.launch {
-            ideaRepository.togglePin(idea)
+            try {
+                ideaRepository.togglePin(idea)
+            } catch (e: Exception) {
+                _snackbarEvents.emit("Couldn't update pin.")
+            }
         }
     }
 
     fun onDeleteIdea(idea: IdeaEntity) {
         viewModelScope.launch {
-            ideaRepository.deleteIdea(idea)
+            try {
+                lastDeleted = idea
+                ideaRepository.deleteIdea(idea)
+                _snackbarEvents.emit("Idea deleted")
+            } catch (e: Exception) {
+                _snackbarEvents.emit("Couldn't delete idea.")
+            }
+        }
+    }
+
+    fun onUndoDelete() {
+        val deleted = lastDeleted ?: return
+        lastDeleted = null
+        viewModelScope.launch {
+            try {
+                ideaRepository.saveIdea(deleted.text)
+                // Note: re-saved with new id/timestamp, keeps it simple and safe
+            } catch (e: Exception) {
+                _snackbarEvents.emit("Couldn't restore idea.")
+            }
         }
     }
 }

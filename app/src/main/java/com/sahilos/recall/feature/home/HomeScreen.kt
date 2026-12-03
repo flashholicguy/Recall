@@ -28,21 +28,10 @@ fun HomeScreen(
     contentPadding: PaddingValues,
     onQuickAddTask: () -> Unit,
     onOpenTasks: () -> Unit,
-    viewModel: HomeViewModel = hiltViewModel(),
-    ideaViewModel: IdeaViewModel = hiltViewModel()
+    viewModel: HomeViewModel = hiltViewModel()
 ) {
     val summary by viewModel.summary.collectAsStateWithLifecycle()
-    val captureText by ideaViewModel.captureText.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-
-    LaunchedEffect(Unit) {
-        ideaViewModel.snackbarEvents.collect { message ->
-            snackbarHostState.showSnackbar(
-                message = message,
-                duration = SnackbarDuration.Short
-            )
-        }
-    }
 
     Box(
         modifier = Modifier
@@ -79,33 +68,7 @@ fun HomeScreen(
             }
 
             item {
-                TranslucentCard(modifier = Modifier.fillMaxWidth()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Quick Capture", style = MaterialTheme.typography.titleMedium)
-                        OutlinedTextField(
-                            value = captureText,
-                            onValueChange = ideaViewModel::onCaptureTextChanged,
-                            placeholder = {
-                                Text("Capture anything... your second brain will remember it")
-                            },
-                            shape = RoundedCornerShape(14.dp),
-                            minLines = 2,
-                            maxLines = 4,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End
-                        ) {
-                            Button(
-                                onClick = ideaViewModel::onSaveCapturedIdea,
-                                enabled = captureText.isNotBlank()
-                            ) {
-                                Text("Save")
-                            }
-                        }
-                    }
-                }
+                QuickCaptureCard(snackbarHostState = snackbarHostState)
             }
 
             item {
@@ -163,6 +126,51 @@ fun HomeScreen(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 12.dp)
         )
+    }
+}
+
+@Composable
+private fun QuickCaptureCard(
+    snackbarHostState: SnackbarHostState,
+    ideaViewModel: IdeaViewModel = hiltViewModel()
+) {
+    val captureText by ideaViewModel.captureText.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        ideaViewModel.snackbarEvents.collect { message ->
+            snackbarHostState.showSnackbar(
+                message = message,
+                duration = SnackbarDuration.Short
+            )
+        }
+    }
+
+    TranslucentCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Quick Capture", style = MaterialTheme.typography.titleMedium)
+            OutlinedTextField(
+                value = captureText,
+                onValueChange = ideaViewModel::onCaptureTextChanged,
+                placeholder = {
+                    Text("Capture anything... your second brain will remember it")
+                },
+                shape = RoundedCornerShape(14.dp),
+                minLines = 2,
+                maxLines = 4,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                Button(
+                    onClick = ideaViewModel::onSaveCapturedIdea,
+                    enabled = captureText.isNotBlank()
+                ) {
+                    Text("Save")
+                }
+            }
+        }
     }
 }
 
