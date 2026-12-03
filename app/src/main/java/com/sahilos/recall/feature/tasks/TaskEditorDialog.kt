@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +44,8 @@ fun TaskEditorDialog(
     onStatusChanged: (TaskStatus) -> Unit,
     onDueAtChanged: (Long?) -> Unit,
     onDismiss: () -> Unit,
-    onSave: () -> Unit
+    onSave: () -> Unit,
+    onDelete: (() -> Unit)? = null
 ) {
     val zoneId = ZoneId.systemDefault()
     val today = LocalDate.now(zoneId)
@@ -51,6 +54,22 @@ fun TaskEditorDialog(
     var showTimePicker by remember { mutableStateOf(false) }
     if (showDatePicker) RecallDatePickerModal(draft.dueAtEpochMs, onDueAtChanged) { showDatePicker = false }
     if (showTimePicker && draft.dueAtEpochMs != null) RecallTimePickerModal(draft.dueAtEpochMs, onDueAtChanged) { showTimePicker = false }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text("Delete this task?") },
+            text = { Text("This cannot be undone from here. You can Undo from the snackbar.") },
+            confirmButton = {
+                TextButton(onClick = { showDeleteConfirm = false; onDelete?.invoke() }) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
+            }
+        )
+    }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(dismissOnClickOutside = false)) {
         Surface(
             shape = RoundedCornerShape(24.dp),
@@ -159,13 +178,19 @@ fun TaskEditorDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
-                    TextButton(onClick = onDismiss) {
-                        Text("Cancel")
+                    if (draft.id != null && onDelete != null) {
+                        TextButton(onClick = { showDeleteConfirm = true }) {
+                            Text("Delete", color = MaterialTheme.colorScheme.error)
+                        }
+                    } else {
+                        Text("")
                     }
-                    Button(onClick = onSave) {
-                        Text("Save")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = onDismiss) { Text("Cancel") }
+                        Button(onClick = onSave) { Text("Save") }
                     }
                 }
             }

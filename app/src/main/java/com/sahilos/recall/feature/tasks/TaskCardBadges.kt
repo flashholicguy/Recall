@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sahilos.recall.core.designsystem.theme.priorityAccentColor
 import com.sahilos.recall.domain.model.Task
@@ -37,10 +38,17 @@ fun TaskMetaBadgeRow(task: Task) {
         task.dueAtEpochMs?.let { epoch ->
             val fmt = DateTimeFormatter.ofPattern("MMM d, h:mm a")
             val label = Instant.ofEpochMilli(epoch).atZone(ZoneId.systemDefault()).format(fmt)
+            if (isOverdue) {
+                MetaPill(
+                    text = "Overdue",
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                )
+            }
             MetaPill(
-                text = if (isOverdue) "Overdue • $label" else label,
-                containerColor = if (isOverdue) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = if (isOverdue) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onTertiaryContainer
+                text = label,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer
             )
         }
     }
@@ -51,6 +59,9 @@ private fun MetaPill(text: String, containerColor: Color, contentColor: Color) {
         text = text,
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Medium,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
         color = contentColor,
         modifier = Modifier
             .background(containerColor, RoundedCornerShape(8.dp))

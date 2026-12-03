@@ -59,7 +59,8 @@ fun TasksScreen(
             onStatusChanged = viewModel::onDraftStatusChanged,
             onDueAtChanged = viewModel::onDraftDueAtChanged,
             onDismiss = viewModel::onDismissEditor,
-            onSave = viewModel::onSaveTask
+            onSave = viewModel::onSaveTask,
+            onDelete = draft.id?.let { id -> { viewModel.onDeleteTask(id); viewModel.onDismissEditor() } }
         )
     }
     Box(modifier = Modifier.fillMaxSize().padding(contentPadding)) {
@@ -146,14 +147,13 @@ fun TasksScreen(
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(bottom = 88.dp)
+                    contentPadding = PaddingValues(bottom = 96.dp)
                 ) {
                     items(state.tasks, key = { it.id }) { task ->
                         TaskRowCard(
                             task = task,
                             onToggleDone = { viewModel.onToggleTaskCompleted(task) },
                             onEdit = { viewModel.onOpenEditTask(task) },
-                            onDelete = { viewModel.onDeleteTask(task.id) }
                         )
                     }
                 }
@@ -214,8 +214,7 @@ private fun CategoryFilterRow(selectedFilter: TaskFilter, onSelectFilter: (TaskF
 private fun TaskRowCard(
     task: Task,
     onToggleDone: () -> Unit,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onEdit: () -> Unit
 ) {
     val isDone = task.status == TaskStatus.DONE
     val accent = priorityAccentColor(task.priority)
@@ -251,9 +250,6 @@ private fun TaskRowCard(
                     )
                 }
                 TaskMetaBadgeRow(task = task)
-            }
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Default.DeleteOutline, contentDescription = "Delete task")
             }
         }
     }
