@@ -27,10 +27,11 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.ArrowOutward
+import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -245,8 +246,9 @@ private fun IdeaRowCard(
                         DropdownMenuItem(
                             text = { Text("Convert to task") },
                             onClick = { showMenu = false; onConvert() },
-                            leadingIcon = { Icon(Icons.Default.ArrowOutward, contentDescription = null) }
+                            leadingIcon = { Icon(Icons.Default.TaskAlt, contentDescription = null) }
                         )
+                        HorizontalDivider()
                         DropdownMenuItem(
                             text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
                             onClick = { showMenu = false; onDelete() },
