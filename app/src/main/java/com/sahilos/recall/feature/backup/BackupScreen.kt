@@ -25,10 +25,10 @@ fun BackupScreen(viewModel: BackupViewModel = hiltViewModel()) {
         val bytes = viewModel.getLastBytes() ?: return@rememberLauncherForActivityResult
         if (uri != null) context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
     }
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+    val importRestoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
             val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            if (bytes != null) viewModel.setImportedBytes(bytes)
+            if (bytes != null) viewModel.onImportAndRestore(bytes)
         }
     }
     Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -36,8 +36,7 @@ fun BackupScreen(viewModel: BackupViewModel = hiltViewModel()) {
         Text(status)
         Button(onClick = { viewModel.onCreateBackup() }) { Text("Create Backup") }
         Button(onClick = { exportLauncher.launch("recall-backup.recallbackup") }) { Text("Export to Files") }
-        Button(onClick = { importLauncher.launch(arrayOf("*/*")) }) { Text("Import Backup") }
+        Button(onClick = { importRestoreLauncher.launch(arrayOf("*/*")) }) { Text("Import & Restore Backup") }
         Button(onClick = { viewModel.onVerifyBackup() }) { Text("Verify Backup") }
-        Button(onClick = { viewModel.onRestoreBackup() }) { Text("Restore Backup") }
     }
 }

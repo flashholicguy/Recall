@@ -23,7 +23,16 @@ class BackupViewModel @Inject constructor(
     val status: StateFlow<String> = _status
     private var lastBytes: ByteArray? = null
     fun getLastBytes(): ByteArray? = lastBytes
-    fun setImportedBytes(bytes: ByteArray) { lastBytes = bytes }
+
+    // Merged Import + Restore: picker -> restore immediately, no 2nd tap
+    fun onImportAndRestore(bytes: ByteArray) {
+        viewModelScope.launch {
+            lastBytes = bytes
+            _status.value = "Restoring..."
+            val r = restoreBackup(bytes, null)
+            _status.value = if (r.isSuccess) "Restored OK - check Tasks / Brain" else "Restore failed: ${r.exceptionOrNull()?.message}"
+        }
+    }
 
     fun onCreateBackup() {
         viewModelScope.launch {
@@ -39,14 +48,6 @@ class BackupViewModel @Inject constructor(
         viewModelScope.launch {
             val b = lastBytes ?: run { _status.value = "No backup yet"; return@launch }
             _status.value = if (verifyBackup(b, null)) "Verified OK" else "Verify FAILED"
-        }
-    }
-    fun onRestoreBackup() {
-        viewModelScope.launch {
-            val b = lastBytes ?: run { _status.value = "Import a backup first"; return@launch }
-            _status.value = "Restoring..."
-            val r = restoreBackup(b, null)
-            _status.value = if (r.isSuccess) "Restore OK" else "Restore failed: ${r.exceptionOrNull()?.message}"
         }
     }
 }
