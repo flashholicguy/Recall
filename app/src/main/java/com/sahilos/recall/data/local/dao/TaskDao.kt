@@ -9,6 +9,12 @@ import kotlinx.coroutines.flow.Flow
 interface TaskDao {
     @Query("SELECT * FROM tasks WHERE is_deleted = 0 ORDER BY updated_at DESC")
     fun observeAllActiveTasks(): Flow<List<TaskEntity>>
+    @Query("SELECT * FROM tasks WHERE is_deleted = 1 ORDER BY updated_at DESC")
+    fun observeDeletedTasks(): Flow<List<TaskEntity>>
+    @Query("DELETE FROM tasks WHERE id = :id")
+    suspend fun deleteById(id: String)
+    @Query("DELETE FROM tasks WHERE is_deleted = 1")
+    suspend fun deleteAllDeletedTasks(): Int
     @Query("SELECT * FROM tasks WHERE id = :id LIMIT 1")
     fun observeTaskById(id: String): Flow<TaskEntity?>
     @Insert(onConflict = OnConflictStrategy.REPLACE)

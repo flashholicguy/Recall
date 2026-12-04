@@ -31,6 +31,7 @@ import com.sahilos.recall.domain.model.*
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TasksScreen(
     contentPadding: PaddingValues,
@@ -72,8 +73,20 @@ fun TasksScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             RecallAppHeader(modifier = Modifier.padding(top = 12.dp)) {
-                Box {
-                    IconButton(onClick = { sortMenuExpanded = true }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { viewModel.onOpenTrash() }) {
+                        BadgedBox(
+                            badge = {
+                                if (state.deletedTasks.isNotEmpty()) {
+                                    Badge { Text("${state.deletedTasks.size}") }
+                                }
+                            }
+                        ) {
+                            Icon(Icons.Default.DeleteOutline, contentDescription = "Trash")
+                        }
+                    }
+                    Box {
+                        IconButton(onClick = { sortMenuExpanded = true }) {
                         Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort tasks")
                     }
                     DropdownMenu(
@@ -85,6 +98,65 @@ fun TasksScreen(
                                 text = { Text(opt.label) },
                                 onClick = { viewModel.onSelectSort(opt); sortMenuExpanded = false }
                             )
+                        }
+                    }
+                }
+            }
+            if (state.isTrashOpen) {
+                ModalBottomSheet(onDismissRequest = { viewModel.onDismissTrash() }) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Tasks Trash (${state.deletedTasks.size})", style = MaterialTheme.typography.titleLarge)
+                            if (state.deletedTasks.isNotEmpty()) {
+                                TextButton(onClick = { viewModel.onEmptyTaskTrash() }) {
+                                    Text("Empty Trash", color = MaterialTheme.colorScheme.error)
+                                }
+                            }
+                        }
+                        if (state.deletedTasks.isEmpty()) {
+                            Text(
+                                "Trash is empty.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(bottom = 24.dp)
+                            )
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 380.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                contentPadding = PaddingValues(bottom = 24.dp)
+                            ) {
+                                items(state.deletedTasks, key = { it.id }) { task ->
+                                    TranslucentCard(modifier = Modifier.fillMaxWidth()) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Text(
+                                                text = task.title,
+                                                style = MaterialTheme.typography.titleMedium,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            TextButton(onClick = { viewModel.onRestoreFromTrash(task.id) }) {
+                                                Text("Restore")
+                                            }
+                                            TextButton(onClick = { viewModel.onDeleteTaskPermanently(task.id) }) {
+                                                Text("Delete", color = MaterialTheme.colorScheme.error)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

@@ -13,6 +13,9 @@ interface TaskRepository {
         sort: TaskSort = TaskSort.DUE_DATE_ASC,
         searchQuery: String = ""
     ): Flow<List<Task>>
+    fun observeDeletedTasks(): Flow<List<Task>>
+    suspend fun deleteTaskPermanently(id: UUID): AppResult<Unit>
+    suspend fun emptyTaskTrash(): AppResult<Int>
     fun observeTaskById(id: UUID): Flow<Task?>
     fun observeDashboardSummary(): Flow<DashboardSummary>
     suspend fun upsertTask(task: Task): AppResult<Unit>

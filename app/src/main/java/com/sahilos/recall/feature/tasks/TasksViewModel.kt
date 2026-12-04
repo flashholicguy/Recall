@@ -16,6 +16,7 @@ import com.sahilos.recall.domain.usecase.task.DeleteTaskUseCase
 import com.sahilos.recall.domain.usecase.task.ObserveTasksUseCase
 import com.sahilos.recall.domain.usecase.task.RestoreTaskUseCase
 import com.sahilos.recall.domain.usecase.task.SetTaskStatusUseCase
+import com.sahilos.recall.domain.repository.TaskRepository
 import com.sahilos.recall.domain.usecase.task.UpsertTaskUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
@@ -40,6 +41,7 @@ class TasksViewModel @Inject constructor(
     private val setTaskStatusUseCase: SetTaskStatusUseCase,
     private val deleteTaskUseCase: DeleteTaskUseCase,
     private val restoreTaskUseCase: RestoreTaskUseCase,
+    private val taskRepository: TaskRepository,
     private val reminderScheduler: TaskReminderScheduler,
     private val clockProvider: ClockProvider
 ) : ViewModel() {
@@ -49,6 +51,7 @@ class TasksViewModel @Inject constructor(
     private val editorDraftFlow = MutableStateFlow<TaskEditorDraft?>(null)
     private val deletedTaskStackFlow = MutableStateFlow<List<UUID>>(emptyList())
     private val bannerMessageFlow = MutableStateFlow<String?>(null)
+    private val isTrashOpenFlow = MutableStateFlow(false)
     private val statusBeforeDone = mutableMapOf<UUID, TaskStatus>()
     fun clockZoneId(): ZoneId = clockProvider.zoneId()
     fun today(): LocalDate = LocalDate.now(clockProvider.zoneId())
@@ -68,7 +71,9 @@ class TasksViewModel @Inject constructor(
         searchFlow,
         editorDraftFlow,
         deletedTaskStackFlow,
-        bannerMessageFlow
+        bannerMessageFlow,
+        taskRepository.observeDeletedTasks(),
+        isTrashOpenFlow
     ) { values ->
         @Suppress("UNCHECKED_CAST")
         val tasks = values[0] as List<Task>
@@ -79,6 +84,9 @@ class TasksViewModel @Inject constructor(
         val deletedStack = values[5] as List<UUID>
         val deletedId = deletedStack.lastOrNull()
         val banner = values[6] as String?
+        @Suppress("UNCHECKED_CAST")
+        val deletedTasks = values[7] as List<Task>
+        val isTrashOpen = values[8] as Boolean
         TasksUiState(
             tasks = tasks,
             selectedFilter = filter,
@@ -87,7 +95,9 @@ class TasksViewModel @Inject constructor(
             isLoading = false,
             editorDraft = draft,
             lastDeletedTaskId = deletedId,
-            bannerMessage = banner
+            bannerMessage = banner,
+            deletedTasks = deletedTasks,
+            isTrashOpen = isTrashOpen
         )
     }.stateIn(
         scope = viewModelScope,
@@ -230,5 +240,40 @@ class TasksViewModel @Inject constructor(
         bannerMessageFlow.value = null
         // Do NOT clear deletedTaskStackFlow here: dismissing one snackbar
         // must not destroy Undo for earlier deletes still in the stack.
+    }
+    fun onOpenTrash() { isTrashOpenFlow.value = true }
+    fun onDismissTrash() { isTrashOpenFlow.value = false }
+    fun onRestoreFromTrash(taskId: UUID) {
+        viewModelScope.launch {
+            when (val r = restoreTaskUseCase(taskId)) {
+                is AppResult.Success -> {
+                    deletedTaskStackFlow.update { it.filterNot { id -> id == taskId } }
+                    bannerMessageFlow.value = "Task restored."
+                }
+                is AppResult.Error -> bannerMessageFlow.value = r.message
+            }
+        }
+    }
+    fun onDeleteTaskPermanently(taskId: UUID) {
+        viewModelScope.launch {
+            when (val r = taskRepository.deleteTaskPermanently(taskId)) {
+                is AppResult.Success -> {
+                    deletedTaskStackFlow.update { it.filterNot { id -> id == taskId } }
+                    bannerMessageFlow.value = "Deleted permanently."
+                }
+                is AppResult.Error -> bannerMessageFlow.value = r.message
+            }
+        }
+    }
+    fun onEmptyTaskTrash() {
+        viewModelScope.launch {
+            when (val r = taskRepository.emptyTaskTrash()) {
+                is AppResult.Success -> {
+                    deletedTaskStackFlow.value = emptyList()
+                    bannerMessageFlow.value = "Trash emptied."
+                }
+                is AppResult.Error -> bannerMessageFlow.value = r.message
+            }
+        }
     }
 }

@@ -27,5 +27,7 @@ data class TasksUiState(
     val isLoading: Boolean = true,
     val editorDraft: TaskEditorDraft? = null,
     val lastDeletedTaskId: UUID? = null,
-    val bannerMessage: String? = null
+    val bannerMessage: String? = null,
+    val deletedTasks: List<Task> = emptyList(),
+    val isTrashOpen: Boolean = false
 )

@@ -41,6 +41,7 @@ import java.util.Locale
 fun BackupScreen(viewModel: BackupViewModel = hiltViewModel(), contentPadding: PaddingValues = PaddingValues()) {
     val status by viewModel.status.collectAsState()
     val history by viewModel.autoBackups.collectAsState()
+    val trashed by viewModel.trashedBackups.collectAsState()
     val lastAt by viewModel.lastAutoBackupAt.collectAsState()
     val lastFile by viewModel.lastAutoBackupFile.collectAsState()
     val dialog by viewModel.dialog.collectAsState()
@@ -113,14 +114,36 @@ fun BackupScreen(viewModel: BackupViewModel = hiltViewModel(), contentPadding: P
             if (history.isEmpty()) {
                 item { Text("No auto-backups yet. Tap Run Auto-Backup Now.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
-            items(history) { file ->
+            items(history, key = { it.path }) { file ->
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(file.name, fontWeight = FontWeight.Medium)
                         Text("${dateFmt.format(Date(file.timestamp))}  •  ${file.sizeBytes / 1024} KB", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             Button(onClick = { viewModel.onRestoreAutoBackup(file) }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer)) { Text("↩  Restore") }
-                            Button(onClick = { viewModel.onDeleteAutoBackup(file) }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer)) { Text("🗑  Delete") }
+                            Button(onClick = { viewModel.onDeleteAutoBackup(file) }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer)) { Text("🗑  Trash") }
+                        }
+                    }
+                }
+            }
+            if (trashed.isNotEmpty()) {
+                item {
+                    Text(
+                        "Backup Trash (${trashed.size})",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
+                items(trashed, key = { "trash_${it.path}" }) { file ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(file.name, fontWeight = FontWeight.Medium)
+                            Text("${dateFmt.format(Date(file.timestamp))}  •  ${file.sizeBytes / 1024} KB", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                OutlinedButton(onClick = { viewModel.onRestoreTrashedBackup(file) }, modifier = Modifier.weight(1f)) { Text("Restore") }
+                                Button(onClick = { viewModel.onDeleteTrashedBackupPermanently(file) }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer)) { Text("Delete Forever") }
+                            }
                         }
                     }
                 }

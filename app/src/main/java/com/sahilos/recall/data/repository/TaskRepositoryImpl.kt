@@ -46,6 +46,16 @@ class TaskRepositoryImpl @Inject constructor(
                 .toList()
         }
         .flowOn(dispatchers.default)
+    override fun observeDeletedTasks(): Flow<List<Task>> =
+        taskDao.observeDeletedTasks().map { it.map { e -> e.toDomain() } }.flowOn(dispatchers.io)
+    override suspend fun deleteTaskPermanently(id: UUID): AppResult<Unit> = withContext(dispatchers.io) {
+        try { taskDao.deleteById(id.toString()); AppResult.Success(Unit) }
+        catch (e: Throwable) { AppResult.Error("Failed to permanently delete task.", e) }
+    }
+    override suspend fun emptyTaskTrash(): AppResult<Int> = withContext(dispatchers.io) {
+        try { AppResult.Success(taskDao.deleteAllDeletedTasks()) }
+        catch (e: Throwable) { AppResult.Error("Failed to empty trash.", e) }
+    }
     override fun observeTaskById(id: UUID): Flow<Task?> =
         taskDao.observeTaskById(id.toString())
             .map { it?.toDomain() }

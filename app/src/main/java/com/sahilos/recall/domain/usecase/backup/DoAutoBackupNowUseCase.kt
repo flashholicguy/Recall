@@ -18,7 +18,7 @@ class DoAutoBackupNowUseCase @Inject constructor(
     suspend operator fun invoke(): String {
         val bytes = repo.createBackup(null)
         val dir = File(context.filesDir, "auto_backups").apply { mkdirs() }
-        val fileName = "recall-backup-" + SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) + ".recallbackup"
+        val fileName = "recall-backup-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + ".recallbackup"
         val file = File(dir, fileName)
         file.writeBytes(bytes)
         dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(5)?.forEach { it.delete() }

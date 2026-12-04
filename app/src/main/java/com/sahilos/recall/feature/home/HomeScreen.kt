@@ -165,7 +165,7 @@ private fun DashboardTaskItem(task: Task, onToggleDone: () -> Unit, onOpenTasks:
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "${task.category.displayName} • ${task.priority.displayName}",
+                    text = "${task.category.displayName}  ${task.priority.displayName}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
