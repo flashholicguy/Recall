@@ -2,6 +2,8 @@ package com.sahilos.recall
 import com.sahilos.recall.core.designsystem.components.DoodleHomeIcon
 import com.sahilos.recall.core.designsystem.components.DoodleTasksIcon
 import com.sahilos.recall.core.designsystem.components.DoodleBrainIcon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Backup
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -39,7 +41,7 @@ class MainActivity : ComponentActivity() {
 fun RecallApp() {
     var currentRoute by rememberSaveable { mutableStateOf(RecallRoute.Home.route) }
     var pendingQuickAdd by rememberSaveable { mutableStateOf(false) }
-    val destinations = listOf(RecallRoute.Home, RecallRoute.Tasks, RecallRoute.Brain)
+    val destinations = listOf(RecallRoute.Home, RecallRoute.Tasks, RecallRoute.Brain, RecallRoute.Backup)
     Scaffold(
         bottomBar = {
             NavigationBar {
@@ -47,7 +49,7 @@ fun RecallApp() {
                     NavigationBarItem(
                         selected = currentRoute == dest.route,
                         onClick = { currentRoute = dest.route },
-                        icon = { if (dest.route == RecallRoute.Home.route) DoodleHomeIcon() else if (dest.route == RecallRoute.Tasks.route) DoodleTasksIcon() else DoodleBrainIcon() },
+                        icon = { if (dest.route == RecallRoute.Home.route) DoodleHomeIcon() else if (dest.route == RecallRoute.Tasks.route) DoodleTasksIcon() else if (dest.route == RecallRoute.Brain.route) DoodleBrainIcon() else Icon(Icons.Default.Backup, contentDescription = null) },
                         label = { Text(dest.label) }
                     )
                 }

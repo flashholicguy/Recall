@@ -7,6 +7,7 @@ import com.sahilos.recall.feature.home.HomeScreen
 import com.sahilos.recall.feature.ideas.IdeasScreen
 import com.sahilos.recall.feature.tasks.TasksScreen
 import com.sahilos.recall.feature.tasks.TasksViewModel
+import com.sahilos.recall.feature.backup.BackupScreen
 @Composable
 fun RecallTabContainer(
     currentRoute: String,
@@ -39,6 +40,9 @@ fun RecallTabContainer(
         }
         RecallRoute.Brain.route -> {
             IdeasScreen(contentPadding = contentPadding)
+        }
+        RecallRoute.Backup.route -> {
+            BackupScreen()
         }
     }
 }
