@@ -45,10 +45,10 @@ fun TaskEditorDialog(
     onDueAtChanged: (Long?) -> Unit,
     onDismiss: () -> Unit,
     onSave: () -> Unit,
-    onDelete: (() -> Unit)? = null
+    onDelete: (() -> Unit)? = null,
+    zoneId: ZoneId = ZoneId.systemDefault(),
+    today: LocalDate = LocalDate.now(zoneId)
 ) {
-    val zoneId = ZoneId.systemDefault()
-    val today = LocalDate.now(zoneId)
     val tomorrow = today.plusDays(1)
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }

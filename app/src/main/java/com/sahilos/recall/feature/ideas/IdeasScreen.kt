@@ -178,6 +178,7 @@ fun IdeasScreen(
                     items(filteredIdeas, key = { it.id }) { idea ->
                         IdeaRowCard(
                             idea = idea,
+                            nowEpochMs = viewModel.nowEpochMs(),
                             onTogglePin = { viewModel.onTogglePin(idea) },
                             onDelete = { ideaToDelete = idea },
                             onConvert = { viewModel.onConvertToTask(idea) },
@@ -202,13 +203,14 @@ fun IdeasScreen(
 @Composable
 private fun IdeaRowCard(
     idea: IdeaEntity,
+    nowEpochMs: Long,
     onTogglePin: () -> Unit,
     onDelete: () -> Unit,
     onConvert: () -> Unit,
     onEdit: () -> Unit
 ) {
     val timestamp = remember(idea.createdAt) {
-        val diff = System.currentTimeMillis() - idea.createdAt
+        val diff = nowEpochMs - idea.createdAt
         val mins = diff / 60000; val hours = mins / 60; val days = hours / 24
         when {
             mins < 1 -> "Just now"

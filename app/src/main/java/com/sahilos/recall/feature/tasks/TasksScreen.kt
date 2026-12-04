@@ -60,7 +60,9 @@ fun TasksScreen(
             onDueAtChanged = viewModel::onDraftDueAtChanged,
             onDismiss = viewModel::onDismissEditor,
             onSave = viewModel::onSaveTask,
-            onDelete = draft.id?.let { id -> { viewModel.onDeleteTask(id); viewModel.onDismissEditor() } }
+            onDelete = draft.id?.let { id -> { viewModel.onDeleteTask(id); viewModel.onDismissEditor() } },
+            zoneId = viewModel.clockZoneId(),
+            today = viewModel.today()
         )
     }
     Box(modifier = Modifier.fillMaxSize().padding(contentPadding)) {

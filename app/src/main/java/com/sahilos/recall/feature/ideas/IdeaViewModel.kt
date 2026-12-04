@@ -1,6 +1,7 @@
 package com.sahilos.recall.feature.ideas
 import androidx.lifecycle.ViewModel
 import com.sahilos.recall.core.common.AppResult
+import com.sahilos.recall.core.common.ClockProvider
 import com.sahilos.recall.domain.model.Task
 import com.sahilos.recall.domain.model.TaskCategory
 import com.sahilos.recall.domain.usecase.task.UpsertTaskUseCase
@@ -20,7 +21,8 @@ import javax.inject.Inject
 @HiltViewModel
 class IdeaViewModel @Inject constructor(
     private val ideaRepository: IdeaRepository,
-    private val upsertTaskUseCase: UpsertTaskUseCase
+    private val upsertTaskUseCase: UpsertTaskUseCase,
+    private val clockProvider: ClockProvider
 ) : ViewModel() {
     val ideas: StateFlow<List<IdeaEntity>> = ideaRepository.observeAllIdeas()
         .stateIn(
@@ -33,6 +35,7 @@ class IdeaViewModel @Inject constructor(
     private val _snackbarEvents = MutableSharedFlow<String>(extraBufferCapacity = 5)
     val snackbarEvents = _snackbarEvents.asSharedFlow()
     private val deletedStack = mutableListOf<IdeaEntity>()
+    fun nowEpochMs(): Long = clockProvider.nowEpochMs()
     fun onCaptureTextChanged(value: String) {
         _captureText.value = value
     }
@@ -64,7 +67,7 @@ class IdeaViewModel @Inject constructor(
     fun onConvertToTask(idea: IdeaEntity) {
         viewModelScope.launch {
             try {
-                val now = System.currentTimeMillis()
+                val now = clockProvider.nowEpochMs()
                 val task = Task(
                     title = idea.text.trim(),
                     description = "",

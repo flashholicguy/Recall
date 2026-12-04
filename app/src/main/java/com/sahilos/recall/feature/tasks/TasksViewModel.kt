@@ -2,6 +2,9 @@ package com.sahilos.recall.feature.tasks
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sahilos.recall.core.common.AppResult
+import com.sahilos.recall.core.common.ClockProvider
+import java.time.LocalDate
+import java.time.ZoneId
 import com.sahilos.recall.core.notifications.TaskReminderScheduler
 import com.sahilos.recall.domain.model.Task
 import com.sahilos.recall.domain.model.TaskCategory
@@ -37,7 +40,8 @@ class TasksViewModel @Inject constructor(
     private val setTaskStatusUseCase: SetTaskStatusUseCase,
     private val deleteTaskUseCase: DeleteTaskUseCase,
     private val restoreTaskUseCase: RestoreTaskUseCase,
-    private val reminderScheduler: TaskReminderScheduler
+    private val reminderScheduler: TaskReminderScheduler,
+    private val clockProvider: ClockProvider
 ) : ViewModel() {
     private val filterFlow = MutableStateFlow<TaskFilter>(TaskFilter.All)
     private val sortFlow = MutableStateFlow(TaskSort.DUE_DATE_ASC)
@@ -46,6 +50,8 @@ class TasksViewModel @Inject constructor(
     private val deletedTaskStackFlow = MutableStateFlow<List<UUID>>(emptyList())
     private val bannerMessageFlow = MutableStateFlow<String?>(null)
     private val statusBeforeDone = mutableMapOf<UUID, TaskStatus>()
+    fun clockZoneId(): ZoneId = clockProvider.zoneId()
+    fun today(): LocalDate = LocalDate.now(clockProvider.zoneId())
     private val queryStream = combine(
         filterFlow,
         sortFlow,

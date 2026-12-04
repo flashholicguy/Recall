@@ -14,16 +14,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sahilos.recall.core.designsystem.theme.priorityAccentColor
 import com.sahilos.recall.domain.model.Task
-import com.sahilos.recall.domain.model.TaskStatus
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 @Composable
 fun TaskMetaBadgeRow(task: Task) {
     val accent = priorityAccentColor(task.priority)
+    // Overdue = due date is BEFORE today (start-of-day), not due < now.
+    // A task due today is due today, not overdue. Only dueAt counts, never scheduledAt.
+    val zoneId = ZoneId.systemDefault()
+    val startOfToday = java.time.LocalDate.now(zoneId).atStartOfDay(zoneId).toInstant().toEpochMilli()
     val isOverdue = task.dueAtEpochMs != null &&
-        task.dueAtEpochMs < System.currentTimeMillis() &&
-        task.status != TaskStatus.DONE
+        task.dueAtEpochMs < startOfToday &&
+        !task.status.isTerminal
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         MetaPill(
             text = task.priority.displayName,

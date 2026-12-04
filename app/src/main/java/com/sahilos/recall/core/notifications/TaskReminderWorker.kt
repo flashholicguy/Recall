@@ -3,6 +3,7 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.sahilos.recall.core.common.ClockProvider
 import com.sahilos.recall.domain.repository.TaskRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -13,7 +14,8 @@ class TaskReminderWorker @AssistedInject constructor(
     @Assisted appContext: Context,
     @Assisted params: WorkerParameters,
     private val notificationManager: RecallNotificationManager,
-    private val taskRepository: TaskRepository
+    private val taskRepository: TaskRepository,
+    private val clockProvider: ClockProvider
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
         val taskIdStr = inputData.getString(KEY_TASK_ID) ?: return Result.failure()
@@ -27,7 +29,7 @@ class TaskReminderWorker @AssistedInject constructor(
         // If it was rescheduled to the future, don't fire the stale reminder.
         // The new syncReminderFor() call will have enqueued fresh work.
         val triggerAt = task.scheduledAtEpochMs ?: task.dueAtEpochMs
-        if (triggerAt != null && triggerAt > System.currentTimeMillis() + 60_000L) {
+        if (triggerAt != null && triggerAt > clockProvider.nowEpochMs() + 60_000L) {
             return Result.success()
         }
         notificationManager.showTaskReminder(

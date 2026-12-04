@@ -1,4 +1,5 @@
 package com.sahilos.recall.data.repository
+import com.sahilos.recall.core.common.ClockProvider
 import com.sahilos.recall.data.local.dao.IdeaDao
 import com.sahilos.recall.data.local.entity.IdeaEntity
 import kotlinx.coroutines.flow.Flow
@@ -6,7 +7,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 @Singleton
 class IdeaRepository @Inject constructor(
-    private val ideaDao: IdeaDao
+    private val ideaDao: IdeaDao,
+    private val clockProvider: ClockProvider
 ) {
     fun observeAllIdeas(): Flow<List<IdeaEntity>> = ideaDao.observeAllIdeas()
     suspend fun saveIdea(text: String) {
@@ -15,7 +17,7 @@ class IdeaRepository @Inject constructor(
         ideaDao.insertIdea(
             IdeaEntity(
                 text = trimmed,
-                createdAt = System.currentTimeMillis(),
+                createdAt = clockProvider.nowEpochMs(),
                 isPinned = false
             )
         )
