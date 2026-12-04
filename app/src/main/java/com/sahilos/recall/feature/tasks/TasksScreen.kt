@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sahilos.recall.core.designsystem.components.RecallAppHeader
 import com.sahilos.recall.core.designsystem.components.TranslucentCard
 import com.sahilos.recall.domain.model.*
 import java.time.Instant
@@ -70,19 +71,7 @@ fun TasksScreen(
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text("Recall", style = MaterialTheme.typography.headlineMedium)
-                    Text(
-                        "Remember less. Do more.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+            RecallAppHeader(modifier = Modifier.padding(top = 12.dp)) {
                 Box {
                     IconButton(onClick = { sortMenuExpanded = true }) {
                         Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort tasks")

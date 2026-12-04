@@ -29,7 +29,9 @@ class TaskReminderWorker @AssistedInject constructor(
         // If it was rescheduled to the future, don't fire the stale reminder.
         // The new syncReminderFor() call will have enqueued fresh work.
         val triggerAt = task.scheduledAtEpochMs ?: task.dueAtEpochMs
-        if (triggerAt != null && triggerAt > clockProvider.nowEpochMs() + 60_000L) {
+        // Grace window: worker may fire up to 60s late, don't re-fire a reminder that far in the future.
+        val reminderGraceWindowMs = 60_000L
+        if (triggerAt != null && triggerAt > clockProvider.nowEpochMs() + reminderGraceWindowMs) {
             return Result.success()
         }
         notificationManager.showTaskReminder(

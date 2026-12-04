@@ -17,6 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sahilos.recall.core.designsystem.components.RecallAppHeader
 import com.sahilos.recall.core.designsystem.components.TranslucentCard
 import com.sahilos.recall.domain.model.Task
 import com.sahilos.recall.domain.model.TaskStatus
@@ -43,19 +44,7 @@ fun HomeScreen(
             contentPadding = PaddingValues(top = 12.dp, bottom = 88.dp)
         ) {
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text("Recall", style = MaterialTheme.typography.headlineMedium)
-                        Text(
-                            "Remember less. Do more.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                RecallAppHeader {
                     FilledTonalButton(onClick = onQuickAddTask) {
                         Icon(Icons.Default.Add, contentDescription = null)
                         Spacer(Modifier.width(6.dp))

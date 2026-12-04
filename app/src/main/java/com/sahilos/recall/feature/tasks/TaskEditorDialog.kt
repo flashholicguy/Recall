@@ -61,12 +61,10 @@ fun TaskEditorDialog(
             title = { Text("Delete this task?") },
             text = { Text("This cannot be undone from here. You can Undo from the snackbar.") },
             confirmButton = {
-                TextButton(onClick = { showDeleteConfirm = false; onDelete?.invoke() }) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
-                }
+                DeleteTextButton(onClick = { showDeleteConfirm = false; onDelete?.invoke() })
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
+                CancelTextButton(onClick = { showDeleteConfirm = false })
             }
         )
     }
@@ -182,18 +180,28 @@ fun TaskEditorDialog(
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                 ) {
                     if (draft.id != null && onDelete != null) {
-                        TextButton(onClick = { showDeleteConfirm = true }) {
-                            Text("Delete", color = MaterialTheme.colorScheme.error)
-                        }
+                        DeleteTextButton(onClick = { showDeleteConfirm = true })
                     } else {
                         Text("")
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = onDismiss) { Text("Cancel") }
+                        CancelTextButton(onClick = onDismiss)
                         Button(onClick = onSave) { Text("Save") }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun DeleteTextButton(onClick: () -> Unit) {
+    TextButton(onClick = onClick) {
+        Text("Delete", color = MaterialTheme.colorScheme.error)
+    }
+}
+
+@Composable
+private fun CancelTextButton(onClick: () -> Unit) {
+    TextButton(onClick = onClick) { Text("Cancel") }
 }
