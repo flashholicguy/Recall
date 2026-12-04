@@ -4,11 +4,12 @@ import com.sahilos.recall.core.designsystem.components.DoodleTasksIcon
 import com.sahilos.recall.core.designsystem.components.DoodleBrainIcon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
-
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.padding
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -29,20 +30,17 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            RecallTheme {
-                RecallApp()
-            }
-        }
+        enableEdgeToEdge()
+        setContent { RecallTheme { RecallApp() } }
     }
 }
-
 @Composable
 fun RecallApp() {
     var currentRoute by rememberSaveable { mutableStateOf(RecallRoute.Home.route) }
     var pendingQuickAdd by rememberSaveable { mutableStateOf(false) }
     val destinations = listOf(RecallRoute.Home, RecallRoute.Tasks, RecallRoute.Brain, RecallRoute.Backup)
     Scaffold(
+        contentWindowInsets = WindowInsets.systemBars,
         bottomBar = {
             NavigationBar {
                 destinations.forEach { dest ->
@@ -56,13 +54,6 @@ fun RecallApp() {
             }
         }
     ) { padding ->
-        RecallTabContainer(
-            currentRoute = currentRoute,
-            onSelectRoute = { currentRoute = it },
-            contentPadding = padding,
-            pendingQuickAdd = pendingQuickAdd,
-            onRequestQuickAdd = { pendingQuickAdd = true },
-            onConsumeQuickAdd = { pendingQuickAdd = false }
-        )
+        RecallTabContainer(currentRoute = currentRoute, onSelectRoute = { currentRoute = it }, contentPadding = padding, pendingQuickAdd = pendingQuickAdd, onRequestQuickAdd = { pendingQuickAdd = true }, onConsumeQuickAdd = { pendingQuickAdd = false })
     }
 }

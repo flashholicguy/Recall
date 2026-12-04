@@ -7,7 +7,7 @@ import com.sahilos.recall.domain.model.AutoBackupFile
 import com.sahilos.recall.domain.usecase.backup.CreateBackupUseCase
 import com.sahilos.recall.domain.usecase.backup.ListAutoBackupsUseCase
 import com.sahilos.recall.domain.usecase.backup.RestoreBackupUseCase
-import com.sahilos.recall.domain.usecase.backup.RunAutoBackupNowUseCase
+import com.sahilos.recall.domain.usecase.backup.DoAutoBackupNowUseCase
 import com.sahilos.recall.domain.usecase.backup.ScheduleBackupUseCase
 import com.sahilos.recall.domain.usecase.backup.VerifyBackupUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,7 +27,7 @@ class BackupViewModel @Inject constructor(
     private val restoreBackup: RestoreBackupUseCase,
     private val scheduleBackup: ScheduleBackupUseCase,
     private val listAutoBackups: ListAutoBackupsUseCase,
-    private val runAutoBackupNow: RunAutoBackupNowUseCase,
+    private val doAutoBackupNow: DoAutoBackupNowUseCase,
     prefs: BackupPreferences
 ) : ViewModel() {
     private val _status = MutableStateFlow("Ready")
@@ -49,12 +49,20 @@ class BackupViewModel @Inject constructor(
     }
 
     fun onRunAutoBackupNow() {
-        _status.value = "Running auto-backup..."
-        runAutoBackupNow()
         viewModelScope.launch {
-            kotlinx.coroutines.delay(2000)
-            refreshHistory()
-            _status.value = "Auto-backup run - check History below"
+            _status.value = "Backing up now..."
+            _dialog.value = "Backing up now..."
+            try {
+                val name = doAutoBackupNow()
+                refreshHistory()
+                val msg = "Backup done: $name"
+                _status.value = msg
+                _dialog.value = msg
+            } catch (e: Exception) {
+                val msg = "Backup failed: ${e.message}"
+                _status.value = msg
+                _dialog.value = msg
+            }
         }
     }
 

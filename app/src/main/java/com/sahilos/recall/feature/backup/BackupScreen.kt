@@ -1,6 +1,10 @@
 package com.sahilos.recall.feature.backup
 
+import android.content.ContentValues
 import android.net.Uri
+import android.os.Environment
+import android.provider.MediaStore
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -66,7 +70,7 @@ fun BackupScreen(viewModel: BackupViewModel = hiltViewModel(), contentPadding: P
     // FIX 1+3: Fixed header Column + history-only LazyColumn, respects Scaffold padding
     Column(modifier = Modifier.fillMaxSize().padding(contentPadding).padding(16.dp)) {
         Text("Backup Guardian", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("V0.3-C • Auto-backup protects your data daily", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("V0.3-D • Auto-backup daily at 2:00 AM • Tap = instant backup", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Card(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(status, fontWeight = FontWeight.Medium)
@@ -85,6 +89,23 @@ fun BackupScreen(viewModel: BackupViewModel = hiltViewModel(), contentPadding: P
                 OutlinedButton(onClick = { viewModel.onVerifyBackup() }, modifier = Modifier.weight(1f)) { Text("Verify") }
             }
             OutlinedButton(onClick = { viewModel.refreshHistory() }, modifier = Modifier.fillMaxWidth()) { Text("↻  Refresh History") }
+            Button(onClick = {
+                val latest = history.firstOrNull()
+                if (latest == null) { Toast.makeText(context, "No auto-backup yet", Toast.LENGTH_SHORT).show() }
+                else {
+                    val values = ContentValues().apply {
+                        put(MediaStore.MediaColumns.DISPLAY_NAME, latest.name)
+                        put(MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
+                        put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Recall")
+                    }
+                    val uri = context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    if (uri != null) {
+                        context.contentResolver.openOutputStream(uri)?.use { it.write(java.io.File(latest.path).readBytes()) }
+                        Toast.makeText(context, "Saved to Downloads/Recall - survives uninstall", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }, modifier = Modifier.fillMaxWidth()) { Text("⬇  Save Latest to Downloads (for phone change)") }
+            Text("Local auto-backup = same phone only. Downloads copy = survives uninstall / phone change. Move it to Drive.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text("Auto-Backup History (${history.size} / 5 kept)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
         // ONLY this scrolls

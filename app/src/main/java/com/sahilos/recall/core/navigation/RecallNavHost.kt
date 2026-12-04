@@ -42,7 +42,7 @@ fun RecallTabContainer(
             IdeasScreen(contentPadding = contentPadding)
         }
         RecallRoute.Backup.route -> {
-            BackupScreen()
+            BackupScreen(contentPadding = contentPadding)
         }
     }
 }
