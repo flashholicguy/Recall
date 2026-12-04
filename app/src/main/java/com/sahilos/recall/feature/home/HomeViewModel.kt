@@ -19,6 +19,7 @@ class HomeViewModel @Inject constructor(
     private val setTaskStatusUseCase: SetTaskStatusUseCase,
     private val reminderScheduler: TaskReminderScheduler
 ) : ViewModel() {
+    private val statusBeforeDone = mutableMapOf<java.util.UUID, TaskStatus>()
     val summary: StateFlow<DashboardSummary> = taskRepository.observeDashboardSummary()
         .stateIn(
             scope = viewModelScope,
@@ -28,8 +29,9 @@ class HomeViewModel @Inject constructor(
     fun onToggleTaskDone(task: Task) {
         viewModelScope.launch {
             val nextStatus = if (task.status == TaskStatus.DONE) {
-                TaskStatus.NOT_STARTED
+                statusBeforeDone.remove(task.id) ?: TaskStatus.NOT_STARTED
             } else {
+                statusBeforeDone[task.id] = task.status
                 TaskStatus.DONE
             }
             when (val result = setTaskStatusUseCase(task.id, nextStatus)) {

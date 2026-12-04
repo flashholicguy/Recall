@@ -32,7 +32,7 @@ class IdeaViewModel @Inject constructor(
     val captureText: StateFlow<String> = _captureText.asStateFlow()
     private val _snackbarEvents = MutableSharedFlow<String>(extraBufferCapacity = 5)
     val snackbarEvents = _snackbarEvents.asSharedFlow()
-    private var lastDeleted: IdeaEntity? = null
+    private val deletedStack = mutableListOf<IdeaEntity>()
     fun onCaptureTextChanged(value: String) {
         _captureText.value = value
     }
@@ -98,7 +98,7 @@ class IdeaViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 ideaRepository.deleteIdea(idea)
-                lastDeleted = idea
+                deletedStack.add(idea)
                 _snackbarEvents.emit("Idea deleted")
             } catch (e: Exception) {
                 _snackbarEvents.emit("Couldn't delete idea.")
@@ -106,11 +106,12 @@ class IdeaViewModel @Inject constructor(
         }
     }
     fun onUndoDelete() {
-        val deleted = lastDeleted ?: return
+        val deleted = deletedStack.lastOrNull() ?: return
         viewModelScope.launch {
             try {
                 ideaRepository.restoreIdea(deleted)
-                lastDeleted = null
+                deletedStack.removeLast()
+                if (deletedStack.isNotEmpty()) _snackbarEvents.emit("Idea deleted")
             } catch (e: Exception) {
                 _snackbarEvents.emit("Couldn't restore idea.")
             }

@@ -43,8 +43,9 @@ class TasksViewModel @Inject constructor(
     private val sortFlow = MutableStateFlow(TaskSort.DUE_DATE_ASC)
     private val searchFlow = MutableStateFlow("")
     private val editorDraftFlow = MutableStateFlow<TaskEditorDraft?>(null)
-    private val lastDeletedTaskIdFlow = MutableStateFlow<UUID?>(null)
+    private val deletedTaskStackFlow = MutableStateFlow<List<UUID>>(emptyList())
     private val bannerMessageFlow = MutableStateFlow<String?>(null)
+    private val statusBeforeDone = mutableMapOf<UUID, TaskStatus>()
     private val queryStream = combine(
         filterFlow,
         sortFlow,
@@ -60,7 +61,7 @@ class TasksViewModel @Inject constructor(
         sortFlow,
         searchFlow,
         editorDraftFlow,
-        lastDeletedTaskIdFlow,
+        deletedTaskStackFlow,
         bannerMessageFlow
     ) { values ->
         @Suppress("UNCHECKED_CAST")
@@ -69,7 +70,8 @@ class TasksViewModel @Inject constructor(
         val sort = values[2] as TaskSort
         val query = values[3] as String
         val draft = values[4] as TaskEditorDraft?
-        val deletedId = values[5] as UUID?
+        val deletedStack = values[5] as List<UUID>
+        val deletedId = deletedStack.lastOrNull()
         val banner = values[6] as String?
         TasksUiState(
             tasks = tasks,
@@ -171,8 +173,9 @@ class TasksViewModel @Inject constructor(
     }
     fun onToggleTaskCompleted(task: Task) {
         val nextStatus = if (task.status == TaskStatus.DONE) {
-            TaskStatus.NOT_STARTED
+            statusBeforeDone.remove(task.id) ?: TaskStatus.NOT_STARTED
         } else {
+            statusBeforeDone[task.id] = task.status
             TaskStatus.DONE
         }
         onChangeTaskStatus(task.id, nextStatus, taskForReminder = task.copy(status = nextStatus))
@@ -196,7 +199,7 @@ class TasksViewModel @Inject constructor(
             when (val result = deleteTaskUseCase(taskId)) {
                 is AppResult.Success -> {
                     reminderScheduler.cancelReminder(taskId)
-                    lastDeletedTaskIdFlow.value = taskId
+                    deletedTaskStackFlow.update { it + taskId }
                     bannerMessageFlow.value = "Task moved to trash."
                 }
                 is AppResult.Error -> bannerMessageFlow.value = result.message
@@ -204,12 +207,14 @@ class TasksViewModel @Inject constructor(
         }
     }
     fun onUndoDelete() {
-        val deletedId = lastDeletedTaskIdFlow.value ?: return
+        val deletedId = deletedTaskStackFlow.value.lastOrNull() ?: return
         viewModelScope.launch {
             when (val result = restoreTaskUseCase(deletedId)) {
                 is AppResult.Success -> {
-                    lastDeletedTaskIdFlow.value = null
-                    bannerMessageFlow.value = null
+                    deletedTaskStackFlow.update { it.dropLast(1) }
+                    // Chain: if more deletes are stacked, offer Undo for the next one
+                    bannerMessageFlow.value =
+                        if (deletedTaskStackFlow.value.isNotEmpty()) "Task moved to trash." else null
                 }
                 is AppResult.Error -> bannerMessageFlow.value = result.message
             }
@@ -217,6 +222,7 @@ class TasksViewModel @Inject constructor(
     }
     fun onConsumeBanner() {
         bannerMessageFlow.value = null
-        lastDeletedTaskIdFlow.value = null
+        // Do NOT clear deletedTaskStackFlow here: dismissing one snackbar
+        // must not destroy Undo for earlier deletes still in the stack.
     }
 }
