@@ -85,8 +85,8 @@ class IdeaViewModel @Inject constructor(
     fun onDeleteIdea(idea: IdeaEntity) {
         viewModelScope.launch {
             try {
-                lastDeleted = idea
                 ideaRepository.deleteIdea(idea)
+                lastDeleted = idea
                 _snackbarEvents.emit("Idea deleted")
             } catch (e: Exception) {
                 _snackbarEvents.emit("Couldn't delete idea.")
@@ -95,10 +95,10 @@ class IdeaViewModel @Inject constructor(
     }
     fun onUndoDelete() {
         val deleted = lastDeleted ?: return
-        lastDeleted = null
         viewModelScope.launch {
             try {
-                ideaRepository.saveIdea(deleted.text)
+                ideaRepository.restoreIdea(deleted)
+                lastDeleted = null
             } catch (e: Exception) {
                 _snackbarEvents.emit("Couldn't restore idea.")
             }

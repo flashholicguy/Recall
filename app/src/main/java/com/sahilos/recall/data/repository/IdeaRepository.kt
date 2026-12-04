@@ -20,6 +20,9 @@ class IdeaRepository @Inject constructor(
             )
         )
     }
+    suspend fun restoreIdea(idea: IdeaEntity) {
+        ideaDao.insertIdea(idea)
+    }
     suspend fun togglePin(idea: IdeaEntity) {
         ideaDao.setPinned(idea.id, !idea.isPinned)
     }
