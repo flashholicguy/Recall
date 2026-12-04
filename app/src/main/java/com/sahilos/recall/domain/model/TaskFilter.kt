@@ -6,5 +6,6 @@ sealed interface TaskFilter {
     data object Upcoming : TaskFilter
     data object Overdue : TaskFilter
     data object Completed : TaskFilter
+    data object Cancelled : TaskFilter
     data class ByCategory(val category: TaskCategory) : TaskFilter
 }

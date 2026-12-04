@@ -199,7 +199,8 @@ private fun ViewFilterRow(selectedFilter: TaskFilter, onSelectFilter: (TaskFilte
         "Today" to TaskFilter.Today,
         "Upcoming" to TaskFilter.Upcoming,
         "Overdue" to TaskFilter.Overdue,
-        "Completed" to TaskFilter.Completed
+        "Completed" to TaskFilter.Completed,
+        "Cancelled" to TaskFilter.Cancelled
     )
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),

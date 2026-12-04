@@ -177,6 +177,7 @@ class TaskRepositoryImpl @Inject constructor(
         TaskFilter.All -> !task.status.isTerminal
         TaskFilter.Inbox -> task.status == TaskStatus.INBOX
         TaskFilter.Completed -> task.status == TaskStatus.DONE
+        TaskFilter.Cancelled -> task.status == TaskStatus.CANCELLED
         TaskFilter.Overdue -> !task.status.isTerminal && (task.dueAtEpochMs?.let { it < startOfToday } == true)
         TaskFilter.Today -> !task.status.isTerminal && (
             (task.dueAtEpochMs?.let { it in startOfToday until endOfTodayExclusive } == true) ||
