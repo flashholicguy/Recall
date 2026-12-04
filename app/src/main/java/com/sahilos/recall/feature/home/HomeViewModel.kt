@@ -32,11 +32,15 @@ class HomeViewModel @Inject constructor(
             } else {
                 TaskStatus.DONE
             }
-            setTaskStatusUseCase(task.id, nextStatus)
-            if (nextStatus == TaskStatus.DONE) {
-                reminderScheduler.cancelReminder(task.id)
-            } else {
-                reminderScheduler.syncReminderFor(task.copy(status = nextStatus))
+            when (val result = setTaskStatusUseCase(task.id, nextStatus)) {
+                is com.sahilos.recall.core.common.AppResult.Success -> {
+                    if (nextStatus == TaskStatus.DONE) {
+                        reminderScheduler.cancelReminder(task.id)
+                    } else {
+                        reminderScheduler.syncReminderFor(task.copy(status = nextStatus))
+                    }
+                }
+                is com.sahilos.recall.core.common.AppResult.Error -> Unit
             }
         }
     }

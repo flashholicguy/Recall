@@ -175,12 +175,18 @@ class TasksViewModel @Inject constructor(
         } else {
             TaskStatus.DONE
         }
-        onChangeTaskStatus(task.id, nextStatus)
+        onChangeTaskStatus(task.id, nextStatus, taskForReminder = task.copy(status = nextStatus))
     }
-    fun onChangeTaskStatus(taskId: UUID, status: TaskStatus) {
+    fun onChangeTaskStatus(taskId: UUID, status: TaskStatus, taskForReminder: Task? = null) {
         viewModelScope.launch {
             when (val result = setTaskStatusUseCase(taskId, status)) {
-                is AppResult.Success -> Unit
+                is AppResult.Success -> {
+                    if (status == TaskStatus.DONE || status == TaskStatus.CANCELLED) {
+                        reminderScheduler.cancelReminder(taskId)
+                    } else if (taskForReminder != null) {
+                        reminderScheduler.syncReminderFor(taskForReminder)
+                    }
+                }
                 is AppResult.Error -> bannerMessageFlow.value = result.message
             }
         }

@@ -3,22 +3,37 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.sahilos.recall.domain.repository.TaskRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.flow.first
+import java.util.UUID
 @HiltWorker
 class TaskReminderWorker @AssistedInject constructor(
     @Assisted appContext: Context,
     @Assisted params: WorkerParameters,
-    private val notificationManager: RecallNotificationManager
+    private val notificationManager: RecallNotificationManager,
+    private val taskRepository: TaskRepository
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
-        val taskId = inputData.getString(KEY_TASK_ID) ?: return Result.failure()
-        val title = inputData.getString(KEY_TITLE) ?: "Task Reminder"
-        val body = inputData.getString(KEY_BODY) ?: "You have a scheduled task due."
+        val taskIdStr = inputData.getString(KEY_TASK_ID) ?: return Result.failure()
+        val taskId = runCatching { UUID.fromString(taskIdStr) }.getOrNull()
+            ?: return Result.failure()
+        // Re-check DB: task may have been completed / cancelled / deleted
+        // after this work was scheduled (e.g. toggled from Tasks screen).
+        val task = taskRepository.observeTaskById(taskId).first()
+            ?: return Result.success() // gone / purged: nothing to remind
+        if (task.isDeleted || task.status.isTerminal) return Result.success()
+        // If it was rescheduled to the future, don't fire the stale reminder.
+        // The new syncReminderFor() call will have enqueued fresh work.
+        val triggerAt = task.scheduledAtEpochMs ?: task.dueAtEpochMs
+        if (triggerAt != null && triggerAt > System.currentTimeMillis() + 60_000L) {
+            return Result.success()
+        }
         notificationManager.showTaskReminder(
             notificationId = taskId.hashCode(),
-            title = title,
-            body = body
+            title = task.title,
+            body = "${task.category.displayName} • ${task.priority.displayName}"
         )
         return Result.success()
     }
