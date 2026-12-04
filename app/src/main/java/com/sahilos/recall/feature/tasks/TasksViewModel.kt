@@ -211,5 +211,6 @@ class TasksViewModel @Inject constructor(
     }
     fun onConsumeBanner() {
         bannerMessageFlow.value = null
+        lastDeletedTaskIdFlow.value = null
     }
 }
