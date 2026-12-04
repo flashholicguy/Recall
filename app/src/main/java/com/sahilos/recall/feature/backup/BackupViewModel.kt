@@ -2,14 +2,18 @@ package com.sahilos.recall.feature.backup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sahilos.recall.domain.model.AutoBackupFile
 import com.sahilos.recall.domain.usecase.backup.CreateBackupUseCase
+import com.sahilos.recall.domain.usecase.backup.ListAutoBackupsUseCase
 import com.sahilos.recall.domain.usecase.backup.RestoreBackupUseCase
 import com.sahilos.recall.domain.usecase.backup.ScheduleBackupUseCase
 import com.sahilos.recall.domain.usecase.backup.VerifyBackupUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
@@ -17,12 +21,23 @@ class BackupViewModel @Inject constructor(
     private val createBackup: CreateBackupUseCase,
     private val verifyBackup: VerifyBackupUseCase,
     private val restoreBackup: RestoreBackupUseCase,
-    private val scheduleBackup: ScheduleBackupUseCase
+    private val scheduleBackup: ScheduleBackupUseCase,
+    private val listAutoBackups: ListAutoBackupsUseCase
 ) : ViewModel() {
     private val _status = MutableStateFlow("Ready")
     val status: StateFlow<String> = _status
+    private val _autoBackups = MutableStateFlow<List<AutoBackupFile>>(emptyList())
+    val autoBackups: StateFlow<List<AutoBackupFile>> = _autoBackups.asStateFlow()
     private var lastBytes: ByteArray? = null
     fun getLastBytes(): ByteArray? = lastBytes
+
+    init { refreshHistory() }
+
+    fun refreshHistory() {
+        viewModelScope.launch {
+            _autoBackups.value = listAutoBackups()
+        }
+    }
 
     fun onImportAndRestore(bytes: ByteArray) {
         viewModelScope.launch {
@@ -48,6 +63,26 @@ class BackupViewModel @Inject constructor(
         viewModelScope.launch {
             val b = lastBytes ?: run { _status.value = "No backup yet"; return@launch }
             _status.value = if (verifyBackup(b, null)) "Verified OK" else "Verify FAILED"
+        }
+    }
+
+    fun onRestoreAutoBackup(file: AutoBackupFile) {
+        viewModelScope.launch {
+            _status.value = "Restoring ${file.name}..."
+            try {
+                val bytes = File(file.path).readBytes()
+                val r = restoreBackup(bytes, null)
+                _status.value = if (r.isSuccess) "Restored ${file.name} OK" else "Restore failed: ${r.exceptionOrNull()?.message}"
+            } catch (e: Exception) { _status.value = "Restore failed: ${e.message}" }
+        }
+    }
+
+    fun onDeleteAutoBackup(file: AutoBackupFile) {
+        viewModelScope.launch {
+            if (File(file.path).delete()) {
+                _status.value = "Deleted ${file.name}"
+                refreshHistory()
+            } else _status.value = "Delete failed"
         }
     }
 }
