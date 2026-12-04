@@ -101,6 +101,7 @@ fun TasksScreen(
                         }
                     }
                 }
+                }
             }
             if (state.isTrashOpen) {
                 ModalBottomSheet(onDismissRequest = { viewModel.onDismissTrash() }) {
