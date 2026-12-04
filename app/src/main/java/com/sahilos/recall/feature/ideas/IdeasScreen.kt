@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.AlertDialog
@@ -61,6 +62,7 @@ fun IdeasScreen(
     var showAddDialog by remember { mutableStateOf(false) }
     val filteredIdeas = if (searchQuery.isBlank()) ideas else ideas.filter { it.text.contains(searchQuery, ignoreCase = true) }
     var ideaToDelete by remember { mutableStateOf<IdeaEntity?>(null) }
+    var ideaToEdit by remember { mutableStateOf<IdeaEntity?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(Unit) {
         viewModel.snackbarEvents.collect { message ->
@@ -105,6 +107,20 @@ fun IdeasScreen(
                 TextButton(onClick = { viewModel.onSaveCapturedIdea(); showAddDialog = false }) { Text("Save") }
             },
             dismissButton = { TextButton(onClick = { showAddDialog = false }) { Text("Cancel") } }
+        )
+    }
+    if (ideaToEdit != null) {
+        var editText by remember(ideaToEdit!!.id) { mutableStateOf(ideaToEdit!!.text) }
+        AlertDialog(
+            onDismissRequest = { ideaToEdit = null },
+            title = { Text("Edit thought") },
+            text = {
+                OutlinedTextField(value = editText, onValueChange = { editText = it }, label = { Text("What's on your mind?") }, singleLine = false, modifier = Modifier.fillMaxWidth())
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.onUpdateIdea(ideaToEdit!!, editText); ideaToEdit = null }) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { ideaToEdit = null }) { Text("Cancel") } }
         )
     }
     Box(
@@ -164,7 +180,8 @@ fun IdeasScreen(
                             idea = idea,
                             onTogglePin = { viewModel.onTogglePin(idea) },
                             onDelete = { ideaToDelete = idea },
-                            onConvert = { viewModel.onConvertToTask(idea) }
+                            onConvert = { viewModel.onConvertToTask(idea) },
+                            onEdit = { ideaToEdit = idea }
                         )
                     }
                 }
@@ -187,7 +204,8 @@ private fun IdeaRowCard(
     idea: IdeaEntity,
     onTogglePin: () -> Unit,
     onDelete: () -> Unit,
-    onConvert: () -> Unit
+    onConvert: () -> Unit,
+    onEdit: () -> Unit
 ) {
     val timestamp = remember(idea.createdAt) {
         val diff = System.currentTimeMillis() - idea.createdAt
@@ -243,6 +261,11 @@ private fun IdeaRowCard(
                         Icon(Icons.Default.MoreVert, contentDescription = "More options")
                     }
                     DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Edit") },
+                            onClick = { showMenu = false; onEdit() },
+                            leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) }
+                        )
                         DropdownMenuItem(
                             text = { Text("Convert to task") },
                             onClick = { showMenu = false; onConvert() },

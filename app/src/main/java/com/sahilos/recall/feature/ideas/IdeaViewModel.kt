@@ -49,6 +49,18 @@ class IdeaViewModel @Inject constructor(
             }
         }
     }
+    fun onUpdateIdea(idea: IdeaEntity, newText: String) {
+        val trimmed = newText.trim()
+        if (trimmed.isEmpty() || trimmed == idea.text) return
+        viewModelScope.launch {
+            try {
+                ideaRepository.restoreIdea(idea.copy(text = trimmed))
+                _snackbarEvents.emit("Idea updated")
+            } catch (e: Exception) {
+                _snackbarEvents.emit("Couldn't update idea. Try again.")
+            }
+        }
+    }
     fun onConvertToTask(idea: IdeaEntity) {
         viewModelScope.launch {
             try {
