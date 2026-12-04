@@ -47,6 +47,12 @@ class UpsertTaskUseCaseTest {
             AppResult.Success(Unit)
         override suspend fun purgeDeletedBefore(cutoffEpochMs: Long): AppResult<Int> =
             AppResult.Success(0)
+        override fun observeDeletedTasks(): Flow<List<Task>> =
+            MutableStateFlow(emptyList())
+        override suspend fun deleteTaskPermanently(id: UUID): AppResult<Unit> =
+            AppResult.Success(Unit)
+        override suspend fun emptyTaskTrash(): AppResult<Int> =
+            AppResult.Success(0)
     }
     private val fixedClock = object : ClockProvider {
         override fun nowEpochMs(): Long = 1_764_788_760_000L
