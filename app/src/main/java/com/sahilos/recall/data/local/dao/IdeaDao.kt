@@ -16,4 +16,10 @@ interface IdeaDao {
     suspend fun setPinned(id: Int, isPinned: Boolean)
     @Delete
     suspend fun deleteIdea(idea: IdeaEntity)
+    @Query("SELECT * FROM ideas ORDER BY createdAt DESC")
+    suspend fun getAllIdeasSync(): List<IdeaEntity>
+    @Query("DELETE FROM ideas")
+    suspend fun deleteAllIdeas()
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllIdeas(list: List<IdeaEntity>)
 }

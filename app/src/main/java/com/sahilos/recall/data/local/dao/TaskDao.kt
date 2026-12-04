@@ -13,39 +13,18 @@ interface TaskDao {
     fun observeTaskById(id: String): Flow<TaskEntity?>
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertTask(entity: TaskEntity)
-    @Query(
-        """
-        UPDATE tasks
-        SET status = :status,
-            completed_at = :completedAt,
-            updated_at = :updatedAt
-        WHERE id = :id
-        """
-    )
-    suspend fun updateTaskStatus(
-        id: String,
-        status: String,
-        completedAt: Long?,
-        updatedAt: Long
-    )
-    @Query(
-        """
-        UPDATE tasks
-        SET is_deleted = 1,
-            updated_at = :updatedAt
-        WHERE id = :id
-        """
-    )
+    @Query("UPDATE tasks SET status = :status, completed_at = :completedAt, updated_at = :updatedAt WHERE id = :id")
+    suspend fun updateTaskStatus(id: String, status: String, completedAt: Long?, updatedAt: Long)
+    @Query("UPDATE tasks SET is_deleted = 1, updated_at = :updatedAt WHERE id = :id")
     suspend fun softDeleteTask(id: String, updatedAt: Long)
-    @Query(
-        """
-        UPDATE tasks
-        SET is_deleted = 0,
-            updated_at = :updatedAt
-        WHERE id = :id
-        """
-    )
+    @Query("UPDATE tasks SET is_deleted = 0, updated_at = :updatedAt WHERE id = :id")
     suspend fun restoreTask(id: String, updatedAt: Long)
     @Query("DELETE FROM tasks WHERE is_deleted = 1 AND updated_at < :cutoffEpochMs")
     suspend fun deleteSoftDeletedBefore(cutoffEpochMs: Long): Int
+    @Query("SELECT * FROM tasks ORDER BY updated_at DESC")
+    suspend fun getAllTasksSync(): List<TaskEntity>
+    @Query("DELETE FROM tasks")
+    suspend fun deleteAllTasks()
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAllTasks(list: List<TaskEntity>)
 }
