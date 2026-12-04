@@ -133,14 +133,34 @@ fun TasksScreen(
             ViewFilterRow(state.selectedFilter, viewModel::onSelectFilter)
             CategoryFilterRow(state.selectedFilter, viewModel::onSelectFilter)
             if (state.tasks.isEmpty() && !state.isLoading) {
+                val isSearching = state.searchQuery.isNotBlank()
+                val isFiltered = state.selectedFilter != TaskFilter.All
                 TranslucentCard(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("No tasks in this view", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "Tap + to capture a task or switch filters.",
+                            when {
+                                isSearching -> "No matches"
+                                isFiltered -> "No tasks in this view"
+                                else -> "No tasks yet"
+                            },
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text(
+                            when {
+                                isSearching -> "Try a different search."
+                                isFiltered -> "Try another view or filter."
+                                else -> "Tap + to capture your first task."
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        if (isSearching) {
+                            TextButton(onClick = { viewModel.onSearchQueryChanged("") }) { Text("Clear search") }
+                        } else if (isFiltered) {
+                            TextButton(onClick = { viewModel.onSelectFilter(TaskFilter.All) }) { Text("Show all tasks") }
+                        } else {
+                            TextButton(onClick = { viewModel.onOpenCreateTask() }) { Text("Create task") }
+                        }
                     }
                 }
             } else {
