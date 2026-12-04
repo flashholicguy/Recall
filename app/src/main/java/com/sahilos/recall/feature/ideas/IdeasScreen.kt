@@ -44,6 +44,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sahilos.recall.core.designsystem.components.TranslucentCard
@@ -137,10 +139,11 @@ fun IdeasScreen(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                label = { Text("Search brain") },
+                placeholder = { Text("Search brain...") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+                shape = RoundedCornerShape(50.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(56.dp)
             )
             Column(modifier = Modifier.padding(top = 4.dp)) {
                 Text("Brain", style = MaterialTheme.typography.headlineMedium)
@@ -152,8 +155,8 @@ fun IdeasScreen(
             }
             if (filteredIdeas.isEmpty()) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    contentAlignment = Alignment.TopCenter
                 ) {
                     TranslucentCard(modifier = Modifier.fillMaxWidth()) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

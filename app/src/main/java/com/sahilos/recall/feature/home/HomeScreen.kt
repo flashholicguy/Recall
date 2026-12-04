@@ -154,7 +154,7 @@ private fun QuickCaptureCard(
 private fun DashboardTaskItem(task: Task, onToggleDone: () -> Unit, onOpenTasks: () -> Unit) {
     val isDone = task.status == TaskStatus.DONE
     TranslucentCard(modifier = Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.TopCenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Checkbox(checked = isDone, onCheckedChange = { onToggleDone() })
             Column(modifier = Modifier.weight(1f)) {
                 Text(
