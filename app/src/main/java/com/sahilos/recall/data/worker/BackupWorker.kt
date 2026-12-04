@@ -33,7 +33,7 @@ class BackupWorker @AssistedInject constructor(
             prefs.setLastSuccess(fileName, file.absolutePath, System.currentTimeMillis())
             Result.success()
         } catch (e: Exception) {
-            Result.retry()
+            Result.failure() // was retry() - retry caused phantom re-runs on any error
         }
     }
 }

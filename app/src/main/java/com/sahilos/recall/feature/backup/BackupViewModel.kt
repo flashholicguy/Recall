@@ -31,6 +31,9 @@ class BackupViewModel @Inject constructor(
     prefs: BackupPreferences
 ) : ViewModel() {
     private val _status = MutableStateFlow("Ready")
+    private val _dialog = MutableStateFlow<String?>(null)
+    val dialog: StateFlow<String?> = _dialog.asStateFlow()
+    fun dismissDialog() { _dialog.value = null }
     val status: StateFlow<String> = _status
     private val _autoBackups = MutableStateFlow<List<AutoBackupFile>>(emptyList())
     val autoBackups: StateFlow<List<AutoBackupFile>> = _autoBackups.asStateFlow()
@@ -58,9 +61,12 @@ class BackupViewModel @Inject constructor(
     fun onImportAndRestore(bytes: ByteArray) {
         viewModelScope.launch {
             lastBytes = bytes
+            _dialog.value = "Restoring backup..."
             _status.value = "Restoring..."
             val r = restoreBackup(bytes, null)
-            _status.value = if (r.isSuccess) "Restored OK - check Tasks / Brain" else "Restore failed: ${r.exceptionOrNull()?.message}"
+            val msg = if (r.isSuccess) "Restored OK - check Tasks / Brain" else "Restore failed: ${r.exceptionOrNull()?.message}"
+            _status.value = msg
+            _dialog.value = msg
         }
     }
 
@@ -84,12 +90,15 @@ class BackupViewModel @Inject constructor(
 
     fun onRestoreAutoBackup(file: AutoBackupFile) {
         viewModelScope.launch {
+            _dialog.value = "Restoring ${file.name}..."
             _status.value = "Restoring ${file.name}..."
             try {
                 val bytes = File(file.path).readBytes()
                 val r = restoreBackup(bytes, null)
-                _status.value = if (r.isSuccess) "Restored ${file.name} OK" else "Restore failed: ${r.exceptionOrNull()?.message}"
-            } catch (e: Exception) { _status.value = "Restore failed: ${e.message}" }
+                val msg = if (r.isSuccess) "Restored ${file.name} OK - check Tasks / Brain" else "Restore failed: ${r.exceptionOrNull()?.message}"
+                _status.value = msg
+                _dialog.value = msg
+            } catch (e: Exception) { _status.value = "Restore failed: ${e.message}"; _dialog.value = "Restore failed: ${e.message}" }
         }
     }
 

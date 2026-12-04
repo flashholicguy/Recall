@@ -1,6 +1,7 @@
 package com.sahilos.recall.domain.usecase.backup
 
 import android.content.Context
+import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.sahilos.recall.data.worker.BackupWorker
@@ -12,6 +13,10 @@ class RunAutoBackupNowUseCase @Inject constructor(
 ) {
     operator fun invoke() {
         val req = OneTimeWorkRequestBuilder<BackupWorker>().build()
-        WorkManager.getInstance(context).enqueue(req)
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            "recall_auto_backup_now",
+            ExistingWorkPolicy.REPLACE,
+            req
+        )
     }
 }
