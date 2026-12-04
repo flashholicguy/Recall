@@ -35,6 +35,7 @@ fun BackupScreen(viewModel: BackupViewModel = hiltViewModel()) {
         Text("Backup Guardian V0.2")
         Text(status)
         Button(onClick = { viewModel.onCreateBackup() }) { Text("Create Backup") }
+        Button(onClick = { viewModel.onTestAutoBackup() }) { Text("TEST Auto-Backup") }
         Button(onClick = { exportLauncher.launch("recall-backup.recallbackup") }) { Text("Export to Files") }
         Button(onClick = { importRestoreLauncher.launch(arrayOf("*/*")) }) { Text("Import & Restore Backup") }
         Button(onClick = { viewModel.onVerifyBackup() }) { Text("Verify Backup") }
