@@ -7,10 +7,7 @@ import javax.inject.Inject
 class RestoreBackupUseCase @Inject constructor(
     private val repo: BackupRepository
 ) {
-    suspend operator fun invoke(
-        bytes: ByteArray,
-        password: String? = null
-    ): Result<BackupInfo> {
+    suspend operator fun invoke(bytes: ByteArray, password: String? = null): Result<BackupInfo> {
         return repo.restoreBackup(bytes, password)
     }
 }
