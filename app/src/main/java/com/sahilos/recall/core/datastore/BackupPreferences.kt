@@ -44,6 +44,7 @@ class BackupPreferences @Inject constructor(
     val backupAutoEnabled: Flow<Boolean> = dataStore.data.map { it[BACKUP_AUTO_ENABLED] ?: false }
     val backupReminderCountdownSec: Flow<Int> = dataStore.data.map { it[BACKUP_REMINDER_COUNTDOWN_SEC] ?: 10 }
     val backupLastFileName: Flow<String> = dataStore.data.map { it[BACKUP_LAST_FILE_NAME] ?: "" }
+    val backupLastSuccessAt: Flow<Long> = dataStore.data.map { it[BACKUP_LAST_SUCCESS_AT] ?: 0L }
 
     suspend fun setBackupEnabled(value: Boolean) {
         dataStore.edit { it[BACKUP_ENABLED] = value }

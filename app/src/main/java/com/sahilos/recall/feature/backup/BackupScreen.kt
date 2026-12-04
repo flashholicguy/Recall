@@ -30,6 +30,8 @@ import java.util.Locale
 fun BackupScreen(viewModel: BackupViewModel = hiltViewModel()) {
     val status by viewModel.status.collectAsState()
     val history by viewModel.autoBackups.collectAsState()
+    val lastAt by viewModel.lastAutoBackupAt.collectAsState()
+    val lastFile by viewModel.lastAutoBackupFile.collectAsState()
     val context = LocalContext.current
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri: Uri? ->
         val bytes = viewModel.getLastBytes() ?: return@rememberLauncherForActivityResult
@@ -42,9 +44,11 @@ fun BackupScreen(viewModel: BackupViewModel = hiltViewModel()) {
         }
     }
     Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Backup Guardian V0.3-B")
+        Text("Backup Guardian V0.3-C")
+        Text(if (lastAt == 0L) "Last auto-backup: Never" else "Last auto-backup: " + SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()).format(Date(lastAt)) + " • " + lastFile)
         Text(status)
         Button(onClick = { viewModel.onCreateBackup() }) { Text("Create Backup") }
+        Button(onClick = { viewModel.onRunAutoBackupNow() }) { Text("Run Auto-Backup Now") }
         Button(onClick = { exportLauncher.launch("recall-backup.recallbackup") }) { Text("Export to Files") }
         Button(onClick = { importRestoreLauncher.launch(arrayOf("*/*")) }) { Text("Import & Restore Backup") }
         Button(onClick = { viewModel.onVerifyBackup() }) { Text("Verify Backup") }

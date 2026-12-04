@@ -2,16 +2,20 @@ package com.sahilos.recall.feature.backup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sahilos.recall.core.datastore.BackupPreferences
 import com.sahilos.recall.domain.model.AutoBackupFile
 import com.sahilos.recall.domain.usecase.backup.CreateBackupUseCase
 import com.sahilos.recall.domain.usecase.backup.ListAutoBackupsUseCase
 import com.sahilos.recall.domain.usecase.backup.RestoreBackupUseCase
+import com.sahilos.recall.domain.usecase.backup.RunAutoBackupNowUseCase
 import com.sahilos.recall.domain.usecase.backup.ScheduleBackupUseCase
 import com.sahilos.recall.domain.usecase.backup.VerifyBackupUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
@@ -22,20 +26,32 @@ class BackupViewModel @Inject constructor(
     private val verifyBackup: VerifyBackupUseCase,
     private val restoreBackup: RestoreBackupUseCase,
     private val scheduleBackup: ScheduleBackupUseCase,
-    private val listAutoBackups: ListAutoBackupsUseCase
+    private val listAutoBackups: ListAutoBackupsUseCase,
+    private val runAutoBackupNow: RunAutoBackupNowUseCase,
+    prefs: BackupPreferences
 ) : ViewModel() {
     private val _status = MutableStateFlow("Ready")
     val status: StateFlow<String> = _status
     private val _autoBackups = MutableStateFlow<List<AutoBackupFile>>(emptyList())
     val autoBackups: StateFlow<List<AutoBackupFile>> = _autoBackups.asStateFlow()
+    val lastAutoBackupAt: StateFlow<Long> = prefs.backupLastSuccessAt.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0L)
+    val lastAutoBackupFile: StateFlow<String> = prefs.backupLastFileName.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "")
     private var lastBytes: ByteArray? = null
     fun getLastBytes(): ByteArray? = lastBytes
 
     init { refreshHistory() }
 
     fun refreshHistory() {
+        viewModelScope.launch { _autoBackups.value = listAutoBackups() }
+    }
+
+    fun onRunAutoBackupNow() {
+        _status.value = "Running auto-backup..."
+        runAutoBackupNow()
         viewModelScope.launch {
-            _autoBackups.value = listAutoBackups()
+            kotlinx.coroutines.delay(2000)
+            refreshHistory()
+            _status.value = "Auto-backup run - check History below"
         }
     }
 
