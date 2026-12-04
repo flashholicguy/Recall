@@ -2,6 +2,7 @@ package com.sahilos.recall.feature.ideas
 import androidx.lifecycle.ViewModel
 import com.sahilos.recall.core.common.AppResult
 import com.sahilos.recall.domain.model.Task
+import com.sahilos.recall.domain.model.TaskCategory
 import com.sahilos.recall.domain.usecase.task.UpsertTaskUseCase
 import androidx.lifecycle.viewModelScope
 import com.sahilos.recall.data.local.entity.IdeaEntity
@@ -55,6 +56,7 @@ class IdeaViewModel @Inject constructor(
                 val task = Task(
                     title = idea.text.trim(),
                     description = "",
+                    category = TaskCategory.INBOX,
                     createdAtEpochMs = now,
                     updatedAtEpochMs = now
                 )

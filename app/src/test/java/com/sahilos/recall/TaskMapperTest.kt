@@ -55,7 +55,7 @@ class TaskMapperTest {
             isDeleted = false
         )
         val domain = entity.toDomain()
-        assertEquals(TaskCategory.PERSONAL, domain.category)
+        assertEquals(TaskCategory.INBOX, domain.category)
         assertEquals(TaskPriority.NORMAL, domain.priority)
         assertEquals(TaskStatus.INBOX, domain.status)
     }
