@@ -70,7 +70,9 @@ fun HomeScreen(
                         }
                         LinearProgressIndicator(
                             progress = { summary.completionProgress },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            gapSize = 0.dp,
+                            stopIndicatorSize = 0.dp
                         )
                     }
                 }
