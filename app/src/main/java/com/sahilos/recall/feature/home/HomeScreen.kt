@@ -72,7 +72,7 @@ fun HomeScreen(
                             progress = { summary.completionProgress },
                             modifier = Modifier.fillMaxWidth(),
                             gapSize = 0.dp,
-                            stopIndicatorSize = 0.dp
+                            drawStopIndicator = {}
                         )
                     }
                 }
